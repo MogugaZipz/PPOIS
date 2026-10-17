@@ -1,1 +1,0 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/unit_tests.dir/link.d CMakeFiles/unit_tests.dir/tests/test_main.cpp.o CMakeFiles/unit_tests.dir/tests/test_rectangle.cpp.o CMakeFiles/unit_tests.dir/tests/test_post_machine.cpp.o CMakeFiles/unit_tests.dir/tests/test_cli.cpp.o -o unit_tests  liblab_core.a
