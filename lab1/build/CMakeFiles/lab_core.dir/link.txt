@@ -1,0 +1,2 @@
+/usr/bin/ar qc liblab_core.a CMakeFiles/lab_core.dir/Cli/cli.cpp.o CMakeFiles/lab_core.dir/Rectangle/rectangle.cpp.o CMakeFiles/lab_core.dir/PostMachine/post_machine.cpp.o
+/usr/bin/ranlib liblab_core.a

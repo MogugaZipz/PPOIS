@@ -1,0 +1,6 @@
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/lab_core.dir
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/program.dir
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/unit_tests.dir
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/test.dir
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/edit_cache.dir
+/home/zipzadaram/VSProjects/PPOIS1/build/CMakeFiles/rebuild_cache.dir

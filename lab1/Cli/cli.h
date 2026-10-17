@@ -1,0 +1,62 @@
+#ifndef CLI_H
+#define CLI_H
+
+#include <iostream>
+#include <string>
+#include "Rectangle/rectangle.h"
+#include "PostMachine/post_machine.h"
+
+/**
+ * @brief Консольный интерфейс программы.
+ *
+ * Единственный класс проекта, работающий с потоками ввода-вывода.
+ * Классы предметной области (Rectangle, PostMachine) о нём ничего не знают.
+ */
+class Cli
+{
+private:
+    std::istream& in;
+    std::ostream& out;
+    std::ostream& err;
+
+    int read_int(const std::string& prompt);
+    Vect read_vect(const std::string& name);
+    Rectangle read_rectangle();
+    Command read_command();
+    PostMachine read_post_machine();
+    void print_vects(const Rectangle& rectangle);
+
+    void rectangle_action(int choice, Rectangle& rectangle);
+    void run_program(PostMachine& machine);
+    void execute_program(PostMachine& machine, int current_line, bool log);
+    int run_file(const std::string& path, bool log);
+    bool post_machine_action(int choice, PostMachine& machine);
+    void rectangle_menu();
+    void post_machine_menu();
+
+public:
+    /**
+     * @param input поток ввода
+     * @param output поток вывода
+     * @param error поток сообщений об ошибках
+     */
+    Cli(std::istream& input, std::ostream& output, std::ostream& error);
+
+    /**
+     * @brief Запускает программу.
+     *
+     * Без аргументов показывает главное меню и работает до выбора пункта «Выход».
+     * Если указан путь к файлу, выполняет программу машины Поста из него; флаг
+     * `-log` после пути включает вывод состояния после каждого правила.
+     * Формат файла: размер ленты и положение головки; количество отмеченных
+     * ячеек и их позиции; номер начальной строки; далее строки программы
+     * (номер, тип команды 0-5, next1 и, для IF, next2).
+     *
+     * @param argc количество аргументов командной строки
+     * @param argv аргументы командной строки
+     * @return код завершения программы
+     */
+    int run(int argc, char* argv[]);
+};
+
+#endif

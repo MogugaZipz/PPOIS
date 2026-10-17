@@ -1,0 +1,9 @@
+PROJECT_NAME           = "Lab 1: Rectangle and PostMachine"
+OUTPUT_DIRECTORY       = docs
+INPUT                  = Cli Rectangle PostMachine
+FILE_PATTERNS          = *.h *.cpp
+RECURSIVE              = YES
+OUTPUT_LANGUAGE        = Russian
+EXTRACT_PRIVATE        = NO
+GENERATE_LATEX         = NO
+GENERATE_HTML          = YES
