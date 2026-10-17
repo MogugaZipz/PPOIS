@@ -1,5 +1,7 @@
 # Лабораторная работа №1. Основы ООП: разработка класса
 
+[![CI/CD](https://github.com/MogugaZipz/PPOIS/actions/workflows/ci.yml/badge.svg)](https://github.com/MogugaZipz/PPOIS/actions/workflows/ci.yml)
+
 Реализация на C++17 двух вариантов задания:
 
 - **1.3 Прямоугольник** — прямоугольник со сторонами, параллельными осям координат, с целочисленными вершинами;
@@ -171,7 +173,21 @@ doxygen Doxyfile
 
 Результат появится в `docs/html`, начните с `docs/html/index.html`.
 
-## Дополнительные материалы
+## CI/CD
 
-- [TESTS.md](TESTS.md) — как устроены тесты и как измерить покрытие;
-- [CHANGES.md](CHANGES.md) — что и зачем менялось в каждом классе.
+Пайплайн описан в [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) и запускается при каждом push, pull request и вручную (Actions → CI/CD → Run workflow).
+
+| Этап | Что делает |
+|---|---|
+| **Static analysis** | `clang-tidy` (правила в [`.clang-tidy`](.clang-tidy)) и `cppcheck`; любое предупреждение валит сборку |
+| **Tests & coverage** | сборка с `--coverage`, запуск `ctest`, отчёт `gcovr`; сборка падает, если покрытие строк ниже 80 % (HTML-отчёт — в артефакте `coverage-report`) |
+| **Build & publish release** | после успешных проверок собирает Release-версию, упаковывает `program` в `tar.gz` и публикует в GitHub Releases |
+
+Релиз создаётся при push в `main` (версия `v1.0.<номер запуска>`) или при push тега `v*`:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+
