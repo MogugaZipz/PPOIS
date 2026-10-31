@@ -7,7 +7,11 @@ namespace
 {
 
 const int VISIBLE_RADIUS = 10;
-const int MAX_COMMAND_TYPE = 5;
+const int MAX_COMMAND_TYPE = static_cast<int>(CommandType::STOP);
+const int EMPTY_CELL = 0;
+const int MARKED_CELL = 1;
+const int LEFT_OFFSET = -1;
+const int RIGHT_OFFSET = 1;
 
 }
 
@@ -40,29 +44,50 @@ std::istream& operator>>(std::istream& in, Command& command)
     return in;
 }
 
+std::ostream& operator<<(std::ostream& out, const Command& command)
+{
+    out << static_cast<int>(command.type) << " " << command.next1;
+    if(command.type == CommandType::IF)
+    {
+        out << " " << command.next2;
+    }
+    return out;
+}
+
 void PostMachine::check_and_resize_tape()
 {
     if(head < 0)
     {
-        tape.insert(tape.begin(), -head, 0);
+        tape.insert(tape.begin(), -head, EMPTY_CELL);
         head = 0;
     }
     else if(head >= static_cast<int>(tape.size()))
     {
-        tape.resize(head + 1, 0);
+        tape.resize(head + 1, EMPTY_CELL);
     }
+}
+
+void PostMachine::move_head(int offset)
+{
+    head += offset;
+    check_and_resize_tape();
 }
 
 PostMachine::PostMachine(int tape_size, int start_pos)
     : head(start_pos)
 {
-    tape.resize(std::max(tape_size, 0), 0);
+    tape.resize(std::max(tape_size, 0), EMPTY_CELL);
     check_and_resize_tape();
 }
 
 void PostMachine::load_program(const std::map<int, Command>& prog)
 {
     program = prog;
+}
+
+void PostMachine::set_command(int line, const Command& command)
+{
+    program[line] = command;
 }
 
 bool PostMachine::remove_command(int line)
@@ -102,7 +127,7 @@ void PostMachine::set_values(const std::vector<int>& positions)
     {
         if(pos >= 0 && pos < static_cast<int>(tape.size()))
         {
-            tape[pos] = 1;
+            tape[pos] = MARKED_CELL;
         }
     }
 }
@@ -157,57 +182,65 @@ bool PostMachine::operator!=(const PostMachine& other) const
     return !(*this == other);
 }
 
-bool PostMachine::step(int& current_pos)
+const Command& PostMachine::find_command(int line) const
 {
-    std::map<int, Command>::const_iterator found = program.find(current_pos);
+    std::map<int, Command>::const_iterator found = program.find(line);
     if(found == program.end())
     {
-        throw std::out_of_range("Command on line " + std::to_string(current_pos) + " not found");
+        throw std::out_of_range("Command on line " + std::to_string(line) + " not found");
     }
+    return found->second;
+}
 
-    const Command& cmd = found->second;
-    switch(cmd.type)
+void PostMachine::apply_action(CommandType type)
+{
+    if(type == CommandType::MARK)
     {
-        case CommandType::MARK:
-            tape[head] = 1;
-            break;
-
-        case CommandType::ERASE:
-            tape[head] = 0;
-            break;
-
-        case CommandType::LEFT:
-            head--;
-            check_and_resize_tape();
-            break;
-
-        case CommandType::RIGHT:
-            head++;
-            check_and_resize_tape();
-            break;
-
-        case CommandType::IF:
-            if(tape[head] == 0)
-            {
-                current_pos = cmd.next1;
-            }
-            else
-            {
-                current_pos = cmd.next2;
-            }
-            return true;
-
-        case CommandType::STOP:
-            return false;
+        tape[head] = MARKED_CELL;
     }
-    current_pos = cmd.next1;
+    else if(type == CommandType::ERASE)
+    {
+        tape[head] = EMPTY_CELL;
+    }
+    else if(type == CommandType::LEFT)
+    {
+        move_head(LEFT_OFFSET);
+    }
+    else if(type == CommandType::RIGHT)
+    {
+        move_head(RIGHT_OFFSET);
+    }
+}
+
+bool PostMachine::step(int& current_pos)
+{
+    const Command& command = find_command(current_pos);
+    if(command.type == CommandType::STOP)
+    {
+        return false;
+    }
+
+    if(command.type == CommandType::IF)
+    {
+        bool cell_is_empty = tape[head] == EMPTY_CELL;
+        current_pos = cell_is_empty ? command.next1 : command.next2;
+        return true;
+    }
+
+    apply_action(command.type);
+    current_pos = command.next1;
     return true;
 }
 
-void PostMachine::run(int start_pos)
+bool PostMachine::run(int start_pos, int step_limit)
 {
     int current_pos = start_pos;
-    while(step(current_pos))
+    for(int steps = 0; steps < step_limit; steps++)
     {
+        if(!step(current_pos))
+        {
+            return true;
+        }
     }
+    return false;
 }

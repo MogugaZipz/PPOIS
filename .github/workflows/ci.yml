@@ -9,7 +9,7 @@ on:
 
 env:
   PROJECT_DIR: lab1
-  COVERAGE_THRESHOLD: 80   # минимальный процент покрытия строк
+  COVERAGE_THRESHOLD: 90   # минимальный процент покрытия строк (по чеклисту > 90%)
 
 jobs:
   # ---------------------------------------------------------------
@@ -45,9 +45,9 @@ jobs:
                    --suppress=missingIncludeSystem \
                    -I . main.cpp Cli Rectangle PostMachine
 
-  # ---------------------------------------------------------------
+  
   # 2. Сборка с покрытием, тесты, проверка порога покрытия
-  # ---------------------------------------------------------------
+  
   test:
     name: Tests & coverage
     runs-on: ubuntu-24.04
@@ -124,9 +124,9 @@ jobs:
             echo "tag=v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build (Release)
+      - name: Build (Release, static)
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static"
           cmake --build build -j
 
       - name: Smoke test
@@ -138,6 +138,7 @@ jobs:
           mkdir -p dist/$PKG
           cp build/program dist/$PKG/
           cp README.md dist/$PKG/
+          cp -r examples dist/$PKG/
           tar -czf dist/$PKG.tar.gz -C dist $PKG
           (cd dist && sha256sum $PKG.tar.gz > $PKG.tar.gz.sha256)
           ls -la dist

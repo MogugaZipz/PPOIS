@@ -172,3 +172,76 @@ TEST_CASE("PostMachine: tape input and output")
     output << machine;
     REQUIRE(output.str() == "\nTape:  1 0 0 0 1 \nHead:      ^\n");
 }
+
+TEST_CASE("Command: output can be read back")
+{
+    Command condition(CommandType::IF, 2, 3);
+    std::ostringstream output;
+    output << condition;
+    REQUIRE(output.str() == "4 2 3");
+
+    Command copy;
+    std::istringstream input(output.str());
+    input >> copy;
+    REQUIRE(copy.type == CommandType::IF);
+    REQUIRE(copy.next1 == 2);
+    REQUIRE(copy.next2 == 3);
+
+    std::ostringstream right_output;
+    right_output << Command(CommandType::RIGHT, 7);
+    REQUIRE(right_output.str() == "3 7");
+}
+
+TEST_CASE("PostMachine: set_command adds and replaces rules")
+{
+    PostMachine machine(3, 1);
+    machine.set_command(0, Command(CommandType::MARK, 1));
+    machine.set_command(1, Command(CommandType::STOP));
+    REQUIRE(machine.get_program().size() == 2);
+
+    machine.set_command(0, Command(CommandType::ERASE, 1));
+    REQUIRE(machine.get_program().at(0).type == CommandType::ERASE);
+}
+
+TEST_CASE("PostMachine: copy is deep")
+{
+    PostMachine original(3, 1);
+    original.set_command(0, Command(CommandType::MARK, 1));
+    original.set_command(1, Command(CommandType::STOP));
+
+    PostMachine copy(original);
+    REQUIRE(copy == original);
+    copy.run(0);
+    REQUIRE(copy != original);
+
+    PostMachine assigned;
+    assigned = original;
+    REQUIRE(assigned == original);
+    REQUIRE(assigned.get_program().size() == 2);
+}
+
+TEST_CASE("PostMachine: broken input is rejected")
+{
+    PostMachine machine(5, 2);
+    machine.set_command(0, Command(CommandType::STOP));
+
+    std::istringstream program_input("0 0 1\nabc");
+    REQUIRE_FALSE(machine.load_program(program_input));
+    REQUIRE(machine.get_program().size() == 1);
+
+    std::istringstream tape_input("3 1 abc");
+    tape_input >> machine;
+    REQUIRE(tape_input.fail());
+    REQUIRE(machine == PostMachine(5, 2));
+}
+
+TEST_CASE("PostMachine: endless program is stopped by the step limit")
+{
+    PostMachine machine(3, 1);
+    machine.set_command(0, Command(CommandType::MARK, 0));
+    REQUIRE_FALSE(machine.run(0, 50));
+    REQUIRE_FALSE(machine.run(0));
+
+    machine.set_command(0, Command(CommandType::STOP));
+    REQUIRE(machine.run(0));
+}

@@ -25,6 +25,12 @@ std::istream& operator>>(std::istream& in, Vect& vect)
     return in;
 }
 
+std::ostream& operator<<(std::ostream& out, const Vect& vect)
+{
+    out << "(" << vect.x << ", " << vect.y << ")";
+    return out;
+}
+
 Rectangle::Rectangle(Vect vect1, Vect vect2)
 {
     set_vects(vect1, vect2);
@@ -163,9 +169,9 @@ std::istream& operator>>(std::istream& in, Rectangle& rectangle)
 
 std::ostream& operator<<(std::ostream& out, const Rectangle& rectangle)
 {
-    out << "Left bottom: (" << rectangle.vect_lb.x << ", " << rectangle.vect_lb.y << ")\n"
-        << "Left top: (" << rectangle.vect_lt.x << ", " << rectangle.vect_lt.y << ")\n"
-        << "Right bottom: (" << rectangle.vect_rb.x << ", " << rectangle.vect_rb.y << ")\n"
-        << "Right top: (" << rectangle.vect_rt.x << ", " << rectangle.vect_rt.y << ")\n";
+    out << "Left bottom: " << rectangle.vect_lb << "\n";
+    out << "Left top: " << rectangle.vect_lt << "\n";
+    out << "Right bottom: " << rectangle.vect_rb << "\n";
+    out << "Right top: " << rectangle.vect_rt << "\n";
     return out;
 }

@@ -1,0 +1,6 @@
+# IDE и временные файлы
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

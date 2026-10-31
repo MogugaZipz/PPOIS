@@ -15,6 +15,10 @@ TEST_CASE("Vect: construction, comparison and stream")
     std::istringstream input("3 4");
     input >> first;
     REQUIRE(first == Vect(3, 4));
+
+    std::ostringstream output;
+    output << first;
+    REQUIRE(output.str() == "(3, 4)");
 }
 
 TEST_CASE("Rectangle: vertices are normalized")
@@ -121,4 +125,20 @@ TEST_CASE("Rectangle: input and output streams")
         "Left top: (0, 3)\n"
         "Right bottom: (4, 1)\n"
         "Right top: (4, 3)\n");
+}
+
+TEST_CASE("Rectangle: copy is independent from the original")
+{
+    Rectangle original(Vect(0, 0), Vect(2, 2));
+    Rectangle copy(original);
+    REQUIRE(copy == original);
+
+    copy.change_position(5, 5);
+    REQUIRE(copy != original);
+
+    Rectangle assigned;
+    assigned = original;
+    ++assigned;
+    REQUIRE(original == Rectangle(Vect(0, 0), Vect(2, 2)));
+    REQUIRE(assigned == Rectangle(Vect(0, 0), Vect(3, 3)));
 }

@@ -34,6 +34,9 @@ public:
      * При неизвестном типе устанавливает failbit.
      */
     friend std::istream& operator>>(std::istream& in, Command& command);
+
+    /// Пишет команду в том же формате, в котором её читает operator>>.
+    friend std::ostream& operator<<(std::ostream& out, const Command& command);
 };
 
 /**
@@ -50,17 +53,37 @@ private:
     std::map<int, Command> program;
 
     void check_and_resize_tape();
+    void move_head(int offset);
+    void apply_action(CommandType type);
+    const Command& find_command(int line) const;
 
 public:
+    static constexpr int DEFAULT_TAPE_SIZE = 100;     ///< Размер ленты по умолчанию
+    static constexpr int DEFAULT_HEAD_POSITION = 50;  ///< Положение головки по умолчанию
+    static constexpr int DEFAULT_STEP_LIMIT = 10000;  ///< Сколько шагов выполнить, прежде чем считать программу зациклившейся
+
     /**
      * @brief Создаёт машину с пустой лентой.
      * @param tape_size начальный размер ленты
      * @param start_pos начальное положение головки
      */
-    PostMachine(int tape_size = 100, int start_pos = 50);
+    PostMachine(int tape_size = DEFAULT_TAPE_SIZE, int start_pos = DEFAULT_HEAD_POSITION);
+
+    /**
+     * @brief Конструктор копирования.
+     * Лентой и программой владеют std::vector и std::map, они сами делают
+     * глубокую копию, поэтому собственная реализация не нужна.
+     */
+    PostMachine(const PostMachine& other) = default;
+
+    /// Присваивание копированием (глубокая копия ленты и программы).
+    PostMachine& operator=(const PostMachine& other) = default;
 
     /// Заменяет программу (строка -> команда).
     void load_program(const std::map<int, Command>& prog);
+
+    /// Добавляет правило на строку line или заменяет существующее.
+    void set_command(int line, const Command& command);
 
     /// Удаляет правило со строки line; @return false, если такого правила не было.
     bool remove_command(int line);
@@ -86,8 +109,14 @@ public:
      */
     bool step(int& current_pos);
 
-    /// Выполняет программу, начиная со строки start_pos, до команды STOP.
-    void run(int start_pos);
+    /**
+     * @brief Выполняет программу, начиная со строки start_pos, до команды STOP.
+     * @param start_pos номер первой строки
+     * @param step_limit максимальное число шагов (защита от бесконечного цикла)
+     * @return true, если программа дошла до STOP; false, если лимит шагов исчерпан
+     * @throw std::out_of_range если программа перешла на несуществующую строку
+     */
+    bool run(int start_pos, int step_limit = DEFAULT_STEP_LIMIT);
 
     /// Машины равны, если равны ленты и положения головок.
     bool operator==(const PostMachine& other) const;

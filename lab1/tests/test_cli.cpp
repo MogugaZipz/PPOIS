@@ -204,7 +204,59 @@ TEST_CASE("Cli: broken or missing file gives an error")
 TEST_CASE("Cli: rules can be listed and removed")
 {
     CliResult result = run_cli("2\n5\n0\n2\n5\n3\n1\n9\n8\n5\n8\n5\n9\n0\n0\n0\n");
-    REQUIRE(contains(result.output, "5: 3 1 0"));
+    REQUIRE(contains(result.output, "5: 3 1\n"));
     REQUIRE(contains(result.output, "Правило удалено"));
     REQUIRE(contains(result.errors, "Правило на строке 5 не найдено"));
+}
+
+TEST_CASE("Cli: rectangle intersection and inequality")
+{
+    CliResult result = run_cli(
+        "1\n0 0 4 4\n"
+        "13\n2 2 6 6\n"
+        "12\n1 1 3 3\n"
+        "15\n1 1 3 3\n"
+        "0\n0\n");
+    REQUIRE(contains(result.output, "Right top: (4, 4)"));
+    REQUIRE(contains(result.output, "Left bottom: (1, 1)"));
+    REQUIRE(contains(result.output, "Равны"));
+
+    CliResult different = run_cli("1\n0 0 1 1\n15\n5 5 6 6\n0\n0\n");
+    REQUIRE(contains(different.output, "Не равны"));
+}
+
+TEST_CASE("Cli: post machines comparison")
+{
+    CliResult result = run_cli("2\n5\n2\n6\n5\n2\n7\n5\n3\n0\n0\n");
+    REQUIRE(contains(result.output, "Вторая машина:"));
+    REQUIRE(contains(result.output, "Равны"));
+    REQUIRE(contains(result.output, "Не равны"));
+}
+
+TEST_CASE("Cli: wrong tape input and unknown post machine item")
+{
+    CliResult result = run_cli("2\n5\n2\n4\nabc\n42\n0\n0\n");
+    REQUIRE(contains(result.errors, "Неверный ввод"));
+    REQUIRE(contains(result.output, "Неизвестный пункт меню"));
+}
+
+TEST_CASE("Cli: input ends unexpectedly")
+{
+    CliResult result = run_cli("1\n");
+    REQUIRE(result.code == 0);
+}
+
+TEST_CASE("Cli: endless program is interrupted")
+{
+    CliResult result = run_cli("2\n5\n2\n2\n0\n0\n0\n5\n0\n0\n0\n0\n");
+    REQUIRE(contains(result.errors, "не остановилась за 10000 шагов"));
+    REQUIRE_FALSE(contains(result.output, "Program executed successfully"));
+    REQUIRE(contains(result.output, "Tape:"));
+
+    const std::string path = "cli_test_endless.txt";
+    write_file(path, "5 2\n0\n0\n0 2 1\n1 3 0\n");
+    CliResult from_file = run_file(path, false);
+    REQUIRE(from_file.code == 0);
+    REQUIRE(contains(from_file.errors, "не остановилась"));
+    std::remove(path.c_str());
 }

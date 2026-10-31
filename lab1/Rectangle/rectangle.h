@@ -6,10 +6,12 @@
 
 /**
  * @brief Точка на плоскости с целочисленными координатами.
+ *
+ * Простая структура-значение (как std::pair): поля открыты, инвариантов нет.
+ * Инкапсуляция нужна классу Rectangle, который хранит свои вершины закрыто.
  */
-class Vect
+struct Vect
 {
-public:
     int x; ///< Координата по оси X
     int y; ///< Координата по оси Y
 
@@ -27,6 +29,9 @@ public:
 
     /// Читает из потока две координаты: x и y.
     friend std::istream& operator>>(std::istream& in, Vect& vect);
+
+    /// Выводит точку в виде (x, y).
+    friend std::ostream& operator<<(std::ostream& out, const Vect& vect);
 };
 
 /**
@@ -46,6 +51,12 @@ private:
 public:
     /// Создаёт прямоугольник по двум противоположным вершинам.
     Rectangle(Vect vect1 = Vect(), Vect vect2 = Vect());
+
+    /// Конструктор копирования: поля — значения, поэтому достаточно поэлементного копирования.
+    Rectangle(const Rectangle& other) = default;
+
+    /// Присваивание копированием; динамических ресурсов нет, деструктор по умолчанию.
+    Rectangle& operator=(const Rectangle& other) = default;
 
     /// Задаёт прямоугольник по двум противоположным вершинам (в любом порядке).
     void set_vects(Vect vect1, Vect vect2);

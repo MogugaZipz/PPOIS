@@ -22,17 +22,33 @@ private:
     int read_int(const std::string& prompt);
     Vect read_vect(const std::string& name);
     Rectangle read_rectangle();
+    Rectangle read_second_rectangle();
     Command read_command();
     PostMachine read_post_machine();
+    PostMachine read_second_machine();
+    void print_comparison(bool equal);
+
+    void main_menu();
+
+    void rectangle_menu();
+    void rectangle_action(int choice, Rectangle& rectangle);
+    bool change_rectangle(int choice, Rectangle& rectangle);
+    bool inspect_rectangle(int choice, const Rectangle& rectangle);
+    void binary_rectangle_action(int choice, const Rectangle& rectangle);
+    void move_rectangle(Rectangle& rectangle);
+    void resize_rectangle(Rectangle& rectangle);
     void print_vects(const Rectangle& rectangle);
 
-    void rectangle_action(int choice, Rectangle& rectangle);
+    void post_machine_menu();
+    void post_machine_action(int choice, PostMachine& machine);
+    void add_command(PostMachine& machine);
+    void load_whole_program(PostMachine& machine);
+    void mark_cells(PostMachine& machine);
+    void remove_rule(PostMachine& machine);
+    void print_rules(const PostMachine& machine);
     void run_program(PostMachine& machine);
     void execute_program(PostMachine& machine, int current_line, bool log);
     int run_file(const std::string& path, bool log);
-    bool post_machine_action(int choice, PostMachine& machine);
-    void rectangle_menu();
-    void post_machine_menu();
 
 public:
     /**
