@@ -12,9 +12,9 @@ env:
   COVERAGE_THRESHOLD: 90   # минимальный процент покрытия строк (по чеклисту > 90%)
 
 jobs:
-  # ---------------------------------------------------------------
+
   # 1. Статический анализ: clang-tidy + cppcheck
-  # ---------------------------------------------------------------
+
   lint:
     name: Static analysis
     runs-on: ubuntu-24.04
@@ -75,7 +75,9 @@ jobs:
       - name: Coverage report
         run: |
           mkdir -p coverage
-          gcovr --root . --object-directory build \
+          # ищем данные покрытия только в объектах нашей библиотеки lab_core,
+          # иначе gcovr натыкается на служебный файл CMake (CMakeCXXCompilerId) и падает
+          gcovr --root . --object-directory build build/CMakeFiles/lab_core.dir \
                 --filter 'Cli/' --filter 'Rectangle/' --filter 'PostMachine/' \
                 --print-summary \
                 --txt coverage/coverage.txt \
@@ -98,10 +100,10 @@ jobs:
           name: coverage-report
           path: ${{ env.PROJECT_DIR }}/coverage/
 
-  # ---------------------------------------------------------------
+
   # 3. Release-сборка и публикация в GitHub Releases
   #    (только для push в main или тега v*, и только если 1 и 2 прошли)
-  # ---------------------------------------------------------------
+
   release:
     name: Build & publish release
     needs: [lint, test]
