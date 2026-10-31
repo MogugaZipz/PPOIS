@@ -255,9 +255,11 @@ bool Cli::change_rectangle(int choice, Rectangle& rectangle)
         case RECT_MOVE: move_rectangle(rectangle); break;
         case RECT_RESIZE: resize_rectangle(rectangle); break;
         case RECT_PRE_INCREMENT: ++rectangle; break;
-        case RECT_POST_INCREMENT: rectangle++; break;
+        // cppcheck-suppress postfixOperator ; пункт меню нужен именно для проверки постфиксной формы
+        case RECT_POST_INCREMENT: print_old_value(rectangle++); break;
         case RECT_PRE_DECREMENT: --rectangle; break;
-        case RECT_POST_DECREMENT: rectangle--; break;
+        // cppcheck-suppress postfixOperator ; пункт меню нужен именно для проверки постфиксной формы
+        case RECT_POST_DECREMENT: print_old_value(rectangle--); break;
         case RECT_UNION_ASSIGN: rectangle += read_second_rectangle(); break;
         case RECT_INTERSECTION_ASSIGN: rectangle -= read_second_rectangle(); break;
         default: return false;
@@ -291,6 +293,12 @@ void Cli::binary_rectangle_action(int choice, const Rectangle& rectangle)
         case RECT_EQUAL: print_comparison(rectangle == other); break;
         default: print_comparison(!(rectangle != other)); break;
     }
+}
+
+/// Постфиксные ++/-- возвращают значение ДО изменения — показываем его.
+void Cli::print_old_value(const Rectangle& old_value)
+{
+    out << "Возвращено (значение до изменения):\n" << old_value << "Стало:\n";
 }
 
 void Cli::move_rectangle(Rectangle& rectangle)

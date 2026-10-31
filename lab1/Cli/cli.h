@@ -35,6 +35,7 @@ private:
     bool change_rectangle(int choice, Rectangle& rectangle);
     bool inspect_rectangle(int choice, const Rectangle& rectangle);
     void binary_rectangle_action(int choice, const Rectangle& rectangle);
+    void print_old_value(const Rectangle& old_value);
     void move_rectangle(Rectangle& rectangle);
     void resize_rectangle(Rectangle& rectangle);
     void print_vects(const Rectangle& rectangle);

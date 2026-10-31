@@ -260,3 +260,11 @@ TEST_CASE("Cli: endless program is interrupted")
     REQUIRE(contains(from_file.errors, "не остановилась"));
     std::remove(path.c_str());
 }
+
+TEST_CASE("Cli: postfix operators show the old value")
+{
+    CliResult result = run_cli("1\n0 0 2 2\n7\n9\n0\n0\n");
+    REQUIRE(contains(result.output, "Возвращено (значение до изменения):\nLeft bottom: (0, 0)"));
+    REQUIRE(contains(result.output, "Right top: (2, 2)\nСтало:\nLeft bottom: (0, 0)\nLeft top: (0, 3)"));
+    REQUIRE(contains(result.output, "Right top: (3, 3)\nСтало:\nLeft bottom: (0, 0)\nLeft top: (0, 2)"));
+}
