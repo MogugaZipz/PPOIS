@@ -505,7 +505,7 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
-| `void add_shift(const WorkShift& shift, const Specialization& specialization)` | добавить смену и нарезать слоты |
+| `void add_shift(const WorkShift& shift, const Specialization& specialization)` | добавить смену и нарезать слоты; InvalidDataException при пересечении смен |
 | `TimeSlot* find_free_slot(const Date& from)` | ближайший свободный слот или nullptr |
 | `std::vector<TimeSlot*> free_slots_on(const Date& date)` | свободные слоты на день |
 | `double load_on(const Date& date) const` | доля занятых слотов |
@@ -579,7 +579,7 @@ lab2/
 |---|---|
 | `void check_in(const Ticket& ticket)` | встать в очередь |
 | `Ticket call_next()` | вызвать следующего; NotFoundException если пусто |
-| `int position_of(const std::string& ticket_number) const` | место в очереди |
+| `int position_of(const std::string& ticket_number) const` | место в очереди; NotFoundException |
 
 Ассоциации: Cabinet, Ticket
 

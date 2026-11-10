@@ -23,6 +23,14 @@ add_library(polyclinic STATIC
     src/pharmacy/vaccination_record.cpp
     src/pharmacy/stock_item.cpp
     src/pharmacy/inventory.cpp
+    src/scheduling/cabinet.cpp
+    src/scheduling/work_shift.cpp
+    src/scheduling/time_slot.cpp
+    src/scheduling/schedule.cpp
+    src/scheduling/appointment.cpp
+    src/scheduling/ticket.cpp
+    src/scheduling/electronic_queue.cpp
+    src/staff/specialization.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
@@ -32,6 +40,8 @@ add_executable(unit_tests
     tests/test_core.cpp
     tests/test_treatment.cpp
     tests/test_pharmacy.cpp
+    tests/test_scheduling.cpp
+    tests/test_staff.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
 target_link_libraries(unit_tests polyclinic)
