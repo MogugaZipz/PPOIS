@@ -852,6 +852,7 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
+| `void add(int amount)` | приход на позицию |
 | `void take(int amount)` | списать; InsufficientStockException |
 | `bool needs_restock() const` | ниже порога |
 
@@ -867,7 +868,8 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
-| `void restock(const std::string& name, int amount)` | приход |
+| `void add_item(const StockItem& item)` | завести позицию |
+| `void restock(const std::string& name, int amount)` | приход; NotFoundException |
 | `void consume(const std::string& name, int amount)` | расход; NotFoundException |
 | `std::vector<StockItem> low_stock() const` | что дозаказать |
 
@@ -1072,8 +1074,8 @@ lab2/
 | Laboratory | lab | — | 2 | 3 | Date, Referral, LabTest, LabOrder |
 | Vaccine | pharmacy | — | 3 | 1 | Date |
 | VaccinationRecord | pharmacy | — | 3 | 1 | Date, Vaccine |
-| StockItem | pharmacy | — | 3 | 2 | — |
-| Inventory | pharmacy | — | 1 | 3 | StockItem |
+| StockItem | pharmacy | — | 3 | 3 | — |
+| Inventory | pharmacy | — | 1 | 4 | StockItem |
 | MedicalService | billing | — | 3 | 0 | — |
 | PriceList | billing | — | 1 | 1 | MedicalService |
 | DiscountPolicy | billing | — | 1 | 2 | Patient |
@@ -1088,7 +1090,7 @@ lab2/
 |---|---|---|
 | Классы предметной области | ≥ 50 | 51 (+ 14 классов исключений) |
 | Поля | ≥ 150 | 157 |
-| Уникальные поведения | ≥ 100 | 103 |
+| Уникальные поведения | ≥ 100 | 105 |
 | Ассоциации | ≥ 30 | 116 |
 | Собственные исключения | ≥ 12 | 14 |
 | Наследование | — | 8 классов-наследников |

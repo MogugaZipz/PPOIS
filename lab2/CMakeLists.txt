@@ -19,6 +19,10 @@ add_library(polyclinic STATIC
     src/treatment/prescription.cpp
     src/treatment/referral.cpp
     src/treatment/sick_leave.cpp
+    src/pharmacy/vaccine.cpp
+    src/pharmacy/vaccination_record.cpp
+    src/pharmacy/stock_item.cpp
+    src/pharmacy/inventory.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
@@ -27,6 +31,7 @@ add_executable(unit_tests
     tests/test_main.cpp
     tests/test_core.cpp
     tests/test_treatment.cpp
+    tests/test_pharmacy.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
 target_link_libraries(unit_tests polyclinic)
