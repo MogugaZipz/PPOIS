@@ -28,6 +28,10 @@ constexpr std::size_t PHONE_LENGTH = 13;
 constexpr std::size_t OPERATOR_CODE_LENGTH = 2;
 constexpr std::array<const char*, 5> OPERATOR_CODES = {"17", "25", "29", "33", "44"};
 
+constexpr std::size_t ICD_CATEGORY_LENGTH = 3;
+constexpr std::size_t ICD_FULL_LENGTH = 5;
+constexpr char ICD_SEPARATOR = '.';
+
 constexpr int ADULT_AGE = 18;
 constexpr int MAX_ACTIVE_APPOINTMENTS = 3;
 constexpr int DOCUMENT_VALID_DAYS = 30;

@@ -12,6 +12,13 @@ add_library(polyclinic STATIC
     src/core/address.cpp
     src/core/contact_info.cpp
     src/core/person.cpp
+    src/treatment/icd10_code.cpp
+    src/treatment/diagnosis.cpp
+    src/treatment/vital_signs.cpp
+    src/treatment/medication.cpp
+    src/treatment/prescription.cpp
+    src/treatment/referral.cpp
+    src/treatment/sick_leave.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
@@ -19,6 +26,7 @@ enable_testing()
 add_executable(unit_tests
     tests/test_main.cpp
     tests/test_core.cpp
+    tests/test_treatment.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
 target_link_libraries(unit_tests polyclinic)
