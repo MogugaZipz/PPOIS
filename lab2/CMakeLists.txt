@@ -30,6 +30,12 @@ add_library(polyclinic STATIC
     src/scheduling/appointment.cpp
     src/scheduling/ticket.cpp
     src/scheduling/electronic_queue.cpp
+    src/patients/medical_record.cpp
+    src/patients/medical_card.cpp
+    src/patients/allergy.cpp
+    src/patients/insurance_policy.cpp
+    src/patients/patient.cpp
+    src/patients/district.cpp
     src/staff/specialization.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
@@ -41,6 +47,7 @@ add_executable(unit_tests
     tests/test_treatment.cpp
     tests/test_pharmacy.cpp
     tests/test_scheduling.cpp
+    tests/test_patients.cpp
     tests/test_staff.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
