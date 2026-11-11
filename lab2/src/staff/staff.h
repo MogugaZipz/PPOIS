@@ -1,6 +1,7 @@
 #ifndef STAFF_H
 #define STAFF_H
 
+#include <set>
 #include <string>
 #include <vector>
 #include "core/core.h"
@@ -19,6 +20,9 @@ class SickLeave;
 class Vaccine;
 class VaccinationRecord;
 class Inventory;
+class LabTest;
+class LabResult;
+class LabOrder;
 
 class Specialization
 {
@@ -103,6 +107,7 @@ public:
     Nurse(const Employee& employee, Cabinet* cabinet, bool vaccination_certified);
 
     VaccinationRecord vaccinate(Patient& patient, const Vaccine& vaccine, Inventory& inventory, const Date& date) const;
+    void take_sample(LabOrder& order) const;
 
 private:
     Cabinet* cabinet;
@@ -119,6 +124,18 @@ public:
 private:
     int window_number;
     int tickets_issued;
+};
+
+class LabTechnician : public Employee
+{
+public:
+    LabTechnician(const Employee& employee, const std::set<std::string>& certified_test_codes);
+
+    bool is_certified_for(const LabTest& test) const;
+    LabResult measure(const LabTest& test, double value, const Date& date) const;
+
+private:
+    std::set<std::string> certified_test_codes;
 };
 
 class Department

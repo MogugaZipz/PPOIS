@@ -794,11 +794,11 @@ lab2/
 | Поле | Тип | Описание |
 |---|---|---|
 | `catalog` | `std::vector<LabTest>` | каталог |
-| `orders` | `std::vector<LabOrder>` | заказы |
+| `orders` | `std::deque<LabOrder>` | заказы (deque: указатели на старые заказы остаются верными) |
 
 | Поведение | Что делает |
 |---|---|
-| `LabOrder& accept_order(Referral& referral, const std::vector<std::string>& test_codes, const Date& date)` | принять по направлению |
+| `LabOrder& accept_order(Referral& referral, const std::vector<std::string>& test_codes, const Date& date)` | принять: направление в лабораторию, анализы из каталога, направление гасится |
 | `const LabTest& find_test(const std::string& code) const` | анализ по коду; NotFoundException |
 | `std::vector<LabOrder*> pending_orders()` | незавершённые заказы |
 

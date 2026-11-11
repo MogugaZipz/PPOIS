@@ -1,5 +1,6 @@
 #include "catch.hpp"
 #include "exceptions.h"
+#include "lab/lab.h"
 #include "patients/patients.h"
 #include "pharmacy/pharmacy.h"
 #include "staff/staff.h"
@@ -110,6 +111,10 @@ TEST_CASE("Nurse")
     REQUIRE_THROWS_AS(nurse.vaccinate(patient, hepatitis, inventory, Date(20, 10, 2026)), VaccinationIntervalException);
     REQUIRE(nurse.vaccinate(patient, hepatitis, inventory, Date(1, 11, 2026)).get_dose_number() == 2);
     REQUIRE_THROWS_AS(nurse.vaccinate(patient, hepatitis, inventory, Date(1, 12, 2026)), InsufficientStockException);
+
+    LabOrder order(1, {LabTest("GLU", "Глюкоза", 3.3, 5.5)});
+    nurse.take_sample(order);
+    REQUIRE_THROWS_AS(nurse.take_sample(order), InvalidDataException);
 }
 
 TEST_CASE("Receptionist")
@@ -117,6 +122,16 @@ TEST_CASE("Receptionist")
     Receptionist receptionist(make_employee(), 3);
     REQUIRE(receptionist.issue_ticket(Appointment(1, nullptr, nullptr, nullptr)).get_number() == "3-1");
     REQUIRE(receptionist.issue_ticket(Appointment(2, nullptr, nullptr, nullptr)).get_number() == "3-2");
+}
+
+TEST_CASE("LabTechnician")
+{
+    LabTest glucose("GLU", "Глюкоза", 3.3, 5.5);
+    LabTest hemoglobin("HGB", "Гемоглобин", 120.0, 160.0);
+    LabTechnician technician(make_employee(), {"GLU"});
+    REQUIRE(technician.is_certified_for(glucose));
+    REQUIRE(technician.measure(glucose, 7.0, Date(10, 11, 2026)).is_abnormal());
+    REQUIRE_THROWS_AS(technician.measure(hemoglobin, 140.0, Date(10, 11, 2026)), NotQualifiedException);
 }
 
 TEST_CASE("Department")

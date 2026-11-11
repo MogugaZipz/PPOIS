@@ -45,7 +45,12 @@ add_library(polyclinic STATIC
     src/staff/pediatrician.cpp
     src/staff/nurse.cpp
     src/staff/receptionist.cpp
+    src/staff/lab_technician.cpp
     src/staff/department.cpp
+    src/lab/lab_test.cpp
+    src/lab/lab_result.cpp
+    src/lab/lab_order.cpp
+    src/lab/laboratory.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
@@ -58,6 +63,7 @@ add_executable(unit_tests
     tests/test_scheduling.cpp
     tests/test_patients.cpp
     tests/test_staff.cpp
+    tests/test_lab.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
 target_link_libraries(unit_tests polyclinic)

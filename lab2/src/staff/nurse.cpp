@@ -1,4 +1,5 @@
 #include "exceptions.h"
+#include "lab/lab.h"
 #include "patients/patients.h"
 #include "pharmacy/pharmacy.h"
 #include "staff/staff.h"
@@ -25,4 +26,9 @@ VaccinationRecord Nurse::vaccinate(Patient& patient, const Vaccine& vaccine, Inv
     VaccinationRecord record(vaccine, date, dose_number);
     patient.get_card().add_vaccination(record);
     return record;
+}
+
+void Nurse::take_sample(LabOrder& order) const
+{
+    order.mark_sample_taken();
 }
