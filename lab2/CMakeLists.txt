@@ -19,6 +19,7 @@ add_library(polyclinic STATIC
     src/treatment/prescription.cpp
     src/treatment/referral.cpp
     src/treatment/sick_leave.cpp
+    src/treatment/visit.cpp
     src/pharmacy/vaccine.cpp
     src/pharmacy/vaccination_record.cpp
     src/pharmacy/stock_item.cpp
@@ -37,6 +38,13 @@ add_library(polyclinic STATIC
     src/patients/patient.cpp
     src/patients/district.cpp
     src/staff/specialization.cpp
+    src/staff/employee.cpp
+    src/staff/doctor.cpp
+    src/staff/therapist.cpp
+    src/staff/pediatrician.cpp
+    src/staff/nurse.cpp
+    src/staff/receptionist.cpp
+    src/staff/department.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 

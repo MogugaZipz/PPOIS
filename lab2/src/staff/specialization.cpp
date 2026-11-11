@@ -16,6 +16,11 @@ int Specialization::slots_in(const TimeInterval& interval) const
     return interval.duration_minutes() / slot_minutes;
 }
 
+const std::string& Specialization::get_code() const
+{
+    return code;
+}
+
 int Specialization::get_slot_minutes() const
 {
     return slot_minutes;

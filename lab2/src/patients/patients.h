@@ -80,6 +80,9 @@ public:
     void add_allergy(const Allergy& allergy);
     bool has_valid_insurance_on(const Date& date) const;
 
+    int get_patient_id() const;
+    MedicalCard& get_card();
+
 private:
     int patient_id;
     MedicalCard card;

@@ -1,5 +1,7 @@
 #include "catch.hpp"
 #include "exceptions.h"
+#include "patients/patients.h"
+#include "scheduling/scheduling.h"
 #include "treatment/treatment.h"
 
 TEST_CASE("Icd10Code")
@@ -30,6 +32,20 @@ TEST_CASE("VitalSigns")
     REQUIRE_FALSE(VitalSigns(36.6, 120, 80, 70).is_hypertensive());
     REQUIRE(VitalSigns(36.6, 150, 80, 70).is_hypertensive());
     REQUIRE(VitalSigns(36.6, 120, 95, 70).is_hypertensive());
+}
+
+TEST_CASE("Visit")
+{
+    TimeSlot slot(Date(10, 11, 2026), TimeInterval(480, 500));
+    Appointment appointment(1, nullptr, nullptr, &slot);
+    appointment.mark_arrived();
+    MedicalCard card("1");
+    Visit visit(&appointment, "Кашель", VitalSigns(37.5, 120, 80, 80));
+    REQUIRE_THROWS_AS(visit.finish(card, Date(10, 11, 2026), 5), InvalidDataException);
+
+    visit.add_diagnosis(Diagnosis(Icd10Code("J06.9"), "ОРВИ", false));
+    visit.finish(card, Date(10, 11, 2026), 5);
+    REQUIRE(appointment.get_status() == AppointmentStatus::COMPLETED);
 }
 
 TEST_CASE("Medication")

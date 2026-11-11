@@ -2,8 +2,13 @@
 #define TREATMENT_H
 
 #include <string>
+#include <vector>
 #include "core/core.h"
 #include "enums.h"
+
+class Appointment;
+class MedicalCard;
+class MedicalRecord;
 
 class Icd10Code
 {
@@ -45,6 +50,21 @@ private:
     int systolic;
     int diastolic;
     int pulse;
+};
+
+class Visit
+{
+public:
+    Visit(Appointment* appointment, const std::string& complaints, const VitalSigns& vitals);
+
+    void add_diagnosis(const Diagnosis& diagnosis);
+    MedicalRecord finish(MedicalCard& card, const Date& date, int doctor_id);
+
+private:
+    Appointment* appointment;
+    std::string complaints;
+    VitalSigns vitals;
+    std::vector<Diagnosis> diagnoses;
 };
 
 class Medication

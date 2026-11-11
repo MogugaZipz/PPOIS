@@ -343,7 +343,7 @@ lab2/
 | Поведение | Что делает |
 |---|---|
 | `virtual bool can_treat(const Patient& patient, const Date& date) const` | может ли принять пациента |
-| `Visit start_visit(Appointment& appointment) const` | начать приём; пациент должен быть отмечен |
+| `Visit start_visit(Appointment& appointment, const std::string& complaints, const VitalSigns& vitals) const` | начать приём с жалобами и показателями; пациент должен быть отмечен |
 | `Prescription prescribe(const Patient& patient, const Medication& medication, const Date& date) const` | рецепт; AllergyConflictException |
 | `Referral refer(const Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const` | направление |
 | `SickLeave open_sick_leave(const Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const` | больничный; SickLeaveLimitExceededException |
@@ -649,7 +649,7 @@ lab2/
 | Поведение | Что делает |
 |---|---|
 | `void add_diagnosis(const Diagnosis& diagnosis)` | поставить диагноз |
-| `MedicalRecord finish(MedicalCard& card, const Date& date, int doctor_id)` | завершить; без диагноза нельзя |
+| `MedicalRecord finish(MedicalCard& card, const Date& date, int doctor_id)` | завершить: запись в медкарту, запись на приём закрыта; без диагноза нельзя |
 
 Ассоциации: Date, MedicalCard, MedicalRecord, Appointment, Diagnosis, VitalSigns
 

@@ -36,3 +36,13 @@ bool Patient::has_valid_insurance_on(const Date& date) const
 {
     return insurance.has_value() && insurance->is_valid_on(date);
 }
+
+int Patient::get_patient_id() const
+{
+    return patient_id;
+}
+
+MedicalCard& Patient::get_card()
+{
+    return card;
+}
