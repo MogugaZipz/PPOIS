@@ -1,7 +1,9 @@
 #include "catch.hpp"
 #include "exceptions.h"
+#include "patients/patients.h"
 #include "scheduling/scheduling.h"
 #include "staff/staff.h"
+#include "treatment/treatment.h"
 
 TEST_CASE("Cabinet")
 {
@@ -69,6 +71,62 @@ TEST_CASE("Appointment")
     cancelled.cancel();
     REQUIRE(cancelled.get_status() == AppointmentStatus::CANCELLED);
     REQUIRE_FALSE(slot.is_booked());
+}
+
+namespace
+{
+Person make_person(const Date& birth_date)
+{
+    return Person("Ольга", "Сидорова", birth_date, Address("Сурганова", "4"), ContactInfo("+375291234567"));
+}
+
+Employee make_employee()
+{
+    return Employee(make_person(Date(1, 5, 1980)), 7, Date(1, 9, 2010), 2000.0);
+}
+}
+
+TEST_CASE("BookingService")
+{
+    Cabinet cabinet("101", 1, CabinetType::CONSULTATION);
+    Specialization cardiology("CARDIO", "Кардиолог", 30, true);
+    Therapist therapist(make_employee(), Specialization("THER", "Терапевт", 30, false), nullptr);
+    Doctor cardiologist(make_employee(), cardiology);
+    WorkShift shift(Date(10, 11, 2026), TimeInterval(480, 600), &cabinet);
+    therapist.get_schedule().add_shift(shift, Specialization("THER", "Терапевт", 30, false));
+    cardiologist.get_schedule().add_shift(WorkShift(Date(10, 11, 2026), TimeInterval(480, 540), &cabinet), cardiology);
+    Patient adult(make_person(Date(1, 1, 1990)), 1);
+    Patient child(make_person(Date(1, 1, 2020)), 2);
+    Date from(9, 11, 2026);
+    BookingService booking;
+
+    Appointment& first = booking.book(adult, therapist, from, nullptr);
+    REQUIRE(first.get_appointment_id() == 1);
+    REQUIRE(booking.find_by_id(1).get_patient() == &adult);
+    REQUIRE_THROWS_AS(booking.find_by_id(99), NotFoundException);
+    REQUIRE_THROWS_AS(booking.book(child, therapist, from, nullptr), NotQualifiedException);
+
+    REQUIRE_THROWS_AS(booking.book(adult, cardiologist, from, nullptr), ReferralRequiredException);
+    Referral wrong_target(1, 1, ReferralType::SPECIALIST, "NEURO", from);
+    REQUIRE_THROWS_AS(booking.book(adult, cardiologist, from, &wrong_target), ReferralRequiredException);
+    Referral referral(2, 1, ReferralType::SPECIALIST, "CARDIO", from);
+    booking.book(adult, cardiologist, from, &referral);
+    REQUIRE_FALSE(referral.is_valid_on(from));
+    REQUIRE_THROWS_AS(booking.book(adult, cardiologist, from, &referral), ReferralRequiredException);
+
+    booking.book(adult, therapist, from, nullptr);
+    REQUIRE(booking.active_for(adult).size() == 3);
+    REQUIRE_THROWS_AS(booking.book(adult, therapist, from, nullptr), AppointmentLimitExceededException);
+
+    booking.cancel(1);
+    REQUIRE(booking.active_for(adult).size() == 2);
+    Appointment& moved = booking.reschedule(3, from);
+    REQUIRE(moved.get_appointment_id() == 4);
+    REQUIRE(booking.find_by_id(3).get_status() == AppointmentStatus::CANCELLED);
+    REQUIRE(&booking.find_by_id(2) == booking.active_for(adult).front());
+
+    Doctor dentist(make_employee(), Specialization("DENT", "Стоматолог", 30, false));
+    REQUIRE_THROWS_AS(booking.book(child, dentist, from, nullptr), NoFreeSlotException);
 }
 
 TEST_CASE("Ticket")

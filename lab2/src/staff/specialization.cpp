@@ -25,3 +25,8 @@ int Specialization::get_slot_minutes() const
 {
     return slot_minutes;
 }
+
+bool Specialization::needs_referral() const
+{
+    return requires_referral;
+}

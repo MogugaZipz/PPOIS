@@ -29,6 +29,7 @@ add_library(polyclinic STATIC
     src/scheduling/time_slot.cpp
     src/scheduling/schedule.cpp
     src/scheduling/appointment.cpp
+    src/scheduling/booking_service.cpp
     src/scheduling/ticket.cpp
     src/scheduling/electronic_queue.cpp
     src/patients/medical_record.cpp

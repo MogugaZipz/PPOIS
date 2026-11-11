@@ -29,6 +29,7 @@ public:
 
     const std::string& get_code() const;
     int get_slot_minutes() const;
+    bool needs_referral() const;
 
 private:
     std::string code;
@@ -63,6 +64,7 @@ public:
     SickLeave open_sick_leave(const Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const;
 
     const Specialization& get_specialization() const;
+    Schedule& get_schedule();
 
 private:
     Specialization specialization;

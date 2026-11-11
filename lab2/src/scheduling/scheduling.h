@@ -10,6 +10,7 @@
 class Patient;
 class Doctor;
 class Specialization;
+class Referral;
 
 class Cabinet
 {
@@ -82,6 +83,9 @@ public:
     void mark_arrived();
     void complete();
 
+    int get_appointment_id() const;
+    Patient* get_patient() const;
+    Doctor* get_doctor() const;
     AppointmentStatus get_status() const;
 
 private:
@@ -90,6 +94,27 @@ private:
     Doctor* doctor;
     TimeSlot* slot;
     AppointmentStatus status;
+};
+
+class BookingService
+{
+public:
+    BookingService();
+
+    Appointment& book(Patient& patient, Doctor& doctor, const Date& from, Referral* referral);
+    void cancel(int appointment_id);
+    Appointment& reschedule(int appointment_id, const Date& new_from);
+    Appointment& find_by_id(int appointment_id);
+    std::vector<Appointment*> active_for(const Patient& patient);
+
+private:
+    std::deque<Appointment> appointments;
+    int next_id;
+
+    static bool is_suitable_referral(const Referral* referral, const Patient& patient, const Doctor& doctor,
+                                     const Date& date);
+    static TimeSlot* find_slot(Doctor& doctor, const Date& from);
+    Appointment& create(Patient& patient, Doctor& doctor, TimeSlot* slot);
 };
 
 class Ticket

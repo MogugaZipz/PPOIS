@@ -34,6 +34,21 @@ void Appointment::complete()
     status = AppointmentStatus::COMPLETED;
 }
 
+int Appointment::get_appointment_id() const
+{
+    return appointment_id;
+}
+
+Patient* Appointment::get_patient() const
+{
+    return patient;
+}
+
+Doctor* Appointment::get_doctor() const
+{
+    return doctor;
+}
+
 AppointmentStatus Appointment::get_status() const
 {
     return status;

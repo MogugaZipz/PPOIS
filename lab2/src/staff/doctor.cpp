@@ -55,3 +55,8 @@ const Specialization& Doctor::get_specialization() const
 {
     return specialization;
 }
+
+Schedule& Doctor::get_schedule()
+{
+    return schedule;
+}
