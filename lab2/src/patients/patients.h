@@ -82,6 +82,8 @@ public:
 
     int get_patient_id() const;
     MedicalCard& get_card();
+    InsurancePolicy& get_insurance();
+    BenefitCategory get_benefit_category() const;
 
 private:
     int patient_id;

@@ -937,7 +937,8 @@ lab2/
 | Поведение | Что делает |
 |---|---|
 | `void add_service(const MedicalService& service)` | добавить; InvoiceAlreadyPaidException |
-| `double total(const DiscountPolicy& policy, const Date& date) const` | к оплате: скидка, затем страховка |
+| `double total(const DiscountPolicy& policy, const Date& date) const` | к оплате: скидка, затем остаток лимита страховки; у оплаченного 0 |
+| `void close(const DiscountPolicy& policy, const Date& date)` | закрыть: списать страховку, отметить оплату; InvoiceAlreadyPaidException |
 
 Ассоциации: Date, Patient, MedicalService, DiscountPolicy
 
@@ -953,7 +954,7 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
-| `static Payment process(Invoice& invoice, double amount, PaymentMethod method, const DiscountPolicy& policy, const Date& date)` | оплатить счёт |
+| `static Payment process(Invoice& invoice, double amount, PaymentMethod method, const DiscountPolicy& policy, const Date& date)` | оплатить: внесено не меньше суммы к оплате (иначе InvalidDataException), счёт закрывается |
 | `double change(double due) const` | сдача |
 
 Ассоциации: Date, DiscountPolicy, Invoice
@@ -1079,7 +1080,7 @@ lab2/
 | MedicalService | billing | — | 3 | 0 | — |
 | PriceList | billing | — | 1 | 1 | MedicalService |
 | DiscountPolicy | billing | — | 1 | 2 | Patient |
-| Invoice | billing | — | 4 | 2 | Date, Patient, MedicalService, DiscountPolicy |
+| Invoice | billing | — | 4 | 3 | Date, Patient, MedicalService, DiscountPolicy |
 | Payment | billing | — | 3 | 2 | Date, DiscountPolicy, Invoice |
 | Polyclinic | clinic | — | 10 | 5 | Address, Person, Patient, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Payment |
 | ReportGenerator | clinic | — | 1 | 3 | Date, Polyclinic |
@@ -1090,7 +1091,7 @@ lab2/
 |---|---|---|
 | Классы предметной области | ≥ 50 | 51 (+ 14 классов исключений) |
 | Поля | ≥ 150 | 157 |
-| Уникальные поведения | ≥ 100 | 105 |
+| Уникальные поведения | ≥ 100 | 106 |
 | Ассоциации | ≥ 30 | 116 |
 | Собственные исключения | ≥ 12 | 14 |
 | Наследование | — | 8 классов-наследников |

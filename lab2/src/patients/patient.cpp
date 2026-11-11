@@ -46,3 +46,13 @@ MedicalCard& Patient::get_card()
 {
     return card;
 }
+
+InsurancePolicy& Patient::get_insurance()
+{
+    return insurance.value();
+}
+
+BenefitCategory Patient::get_benefit_category() const
+{
+    return benefit_category;
+}
