@@ -24,3 +24,8 @@ double Employee::salary_with_seniority(const Date& date) const
     bonus_percent = std::min(bonus_percent, config::MAX_SENIORITY_BONUS_PERCENT);
     return monthly_rate * (1.0 + bonus_percent / config::PERCENT_BASE);
 }
+
+int Employee::get_employee_id() const
+{
+    return employee_id;
+}

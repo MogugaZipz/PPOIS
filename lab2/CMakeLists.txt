@@ -56,6 +56,8 @@ add_library(polyclinic STATIC
     src/billing/discount_policy.cpp
     src/billing/invoice.cpp
     src/billing/payment.cpp
+    src/clinic/polyclinic.cpp
+    src/clinic/report_generator.cpp
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
@@ -70,6 +72,7 @@ add_executable(unit_tests
     tests/test_staff.cpp
     tests/test_lab.cpp
     tests/test_billing.cpp
+    tests/test_clinic.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
 target_link_libraries(unit_tests polyclinic)

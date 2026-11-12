@@ -71,13 +71,16 @@ class Payment
 public:
     static Payment process(Invoice& invoice, double amount, PaymentMethod method, const DiscountPolicy& policy,
                            const Date& date);
-    double change(double due) const;
+    double change() const;
+
+    double get_due() const;
 
 private:
-    Payment(int invoice_id, double amount, PaymentMethod method);
+    Payment(int invoice_id, double amount, double due, PaymentMethod method);
 
     int invoice_id;
     double amount;
+    double due;
     PaymentMethod method;
 };
 

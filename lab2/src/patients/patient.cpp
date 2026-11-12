@@ -47,6 +47,11 @@ MedicalCard& Patient::get_card()
     return card;
 }
 
+const MedicalCard& Patient::get_card() const
+{
+    return card;
+}
+
 InsurancePolicy& Patient::get_insurance()
 {
     return insurance.value();

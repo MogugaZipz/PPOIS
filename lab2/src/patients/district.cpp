@@ -21,3 +21,8 @@ void District::assign_therapist(Therapist& therapist)
 {
     this->therapist = &therapist;
 }
+
+Therapist* District::get_therapist() const
+{
+    return therapist;
+}

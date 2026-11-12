@@ -16,6 +16,8 @@ class MedicalRecord
 public:
     MedicalRecord(const Date& date, int doctor_id, const Diagnosis& diagnosis, const std::string& notes);
 
+    const Diagnosis& get_diagnosis() const;
+
 private:
     Date date;
     int doctor_id;
@@ -31,6 +33,8 @@ public:
     void add_record(const MedicalRecord& record);
     void add_vaccination(const VaccinationRecord& record);
     const VaccinationRecord* last_vaccination(const Vaccine& vaccine) const;
+
+    const std::vector<MedicalRecord>& get_records() const;
 
 private:
     std::string card_number;
@@ -82,6 +86,7 @@ public:
 
     int get_patient_id() const;
     MedicalCard& get_card();
+    const MedicalCard& get_card() const;
     InsurancePolicy& get_insurance();
     BenefitCategory get_benefit_category() const;
 
@@ -100,6 +105,8 @@ public:
 
     bool serves(const Address& address) const;
     void assign_therapist(Therapist& therapist);
+
+    Therapist* get_therapist() const;
 
 private:
     int number;

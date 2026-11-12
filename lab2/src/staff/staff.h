@@ -50,6 +50,8 @@ public:
     int years_of_service_on(const Date& date) const;
     double salary_with_seniority(const Date& date) const;
 
+    int get_employee_id() const;
+
 private:
     int employee_id;
     Date hire_date;
@@ -145,6 +147,8 @@ public:
 
     void add_doctor(Doctor& doctor);
     std::vector<Doctor*> find_by_specialization(const std::string& code) const;
+
+    const std::vector<Doctor*>& get_doctors() const;
 
 private:
     std::string name;

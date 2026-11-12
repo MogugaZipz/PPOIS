@@ -27,3 +27,8 @@ const VaccinationRecord* MedicalCard::last_vaccination(const Vaccine& vaccine) c
     }
     return last;
 }
+
+const std::vector<MedicalRecord>& MedicalCard::get_records() const
+{
+    return records;
+}

@@ -950,12 +950,13 @@ lab2/
 |---|---|---|
 | `invoice_id` | `int` | счёт |
 | `amount` | `double` | внесено |
+| `due` | `double` | к оплате |
 | `method` | `PaymentMethod` | наличные / карта |
 
 | Поведение | Что делает |
 |---|---|
 | `static Payment process(Invoice& invoice, double amount, PaymentMethod method, const DiscountPolicy& policy, const Date& date)` | оплатить: внесено не меньше суммы к оплате (иначе InvalidDataException), счёт закрывается |
-| `double change(double due) const` | сдача |
+| `double change() const` | сдача |
 
 Ассоциации: Date, DiscountPolicy, Invoice
 
@@ -971,7 +972,7 @@ lab2/
 |---|---|---|
 | `name` | `std::string` | название |
 | `departments` | `std::vector<Department>` | отделения |
-| `patients` | `std::vector<Patient>` | пациенты |
+| `patients` | `std::deque<Patient>` | пациенты (deque: указатели из записей и счетов остаются верными) |
 | `districts` | `std::vector<District>` | участки |
 | `booking` | `BookingService` | запись |
 | `laboratory` | `Laboratory` | лаборатория |
@@ -982,13 +983,15 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
-| `Patient& register_patient(const Person& person, BenefitCategory category)` | регистрация пациента |
+| `Patient& register_patient(const Person& person, BenefitCategory category, const std::optional<InsurancePolicy>& insurance)` | регистрация: адрес на участке поликлиники (иначе NotFoundException), номер по порядку |
+| `void add_department(const Department& department)` | добавить отделение |
 | `District& district_for(const Address& address)` | участок по адресу; NotFoundException |
 | `Therapist* therapist_for(const Patient& patient)` | участковый терапевт пациента |
 | `Patient& find_patient(int patient_id)` | NotFoundException |
 | `Doctor& find_doctor(int employee_id)` | NotFoundException |
+| `Payment pay(Invoice& invoice, double amount, PaymentMethod method, const Date& date)` | оплатить счёт по льготам поликлиники, сохранить платёж |
 
-Ассоциации: Address, Person, Patient, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Payment
+Ассоциации: Date, Address, Person, Patient, InsurancePolicy, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment
 
 #### ReportGenerator
 
@@ -1002,7 +1005,7 @@ lab2/
 |---|---|
 | `std::map<int, double> doctor_workload(const Date& date) const` | загрузка врачей |
 | `std::map<std::string, int> diagnosis_frequency() const` | частота диагнозов |
-| `double revenue() const` | выручка |
+| `double revenue() const` | выручка: сколько заплатили пациенты |
 
 Ассоциации: Date, Polyclinic
 
@@ -1081,8 +1084,8 @@ lab2/
 | PriceList | billing | — | 1 | 1 | MedicalService |
 | DiscountPolicy | billing | — | 1 | 2 | Patient |
 | Invoice | billing | — | 4 | 3 | Date, Patient, MedicalService, DiscountPolicy |
-| Payment | billing | — | 3 | 2 | Date, DiscountPolicy, Invoice |
-| Polyclinic | clinic | — | 10 | 5 | Address, Person, Patient, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Payment |
+| Payment | billing | — | 4 | 2 | Date, DiscountPolicy, Invoice |
+| Polyclinic | clinic | — | 10 | 7 | Date, Address, Person, Patient, InsurancePolicy, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment |
 | ReportGenerator | clinic | — | 1 | 3 | Date, Polyclinic |
 
 ## Итоговая статистика
@@ -1090,9 +1093,9 @@ lab2/
 | Показатель | Требование | Значение |
 |---|---|---|
 | Классы предметной области | ≥ 50 | 51 (+ 14 классов исключений) |
-| Поля | ≥ 150 | 157 |
-| Уникальные поведения | ≥ 100 | 106 |
-| Ассоциации | ≥ 30 | 116 |
+| Поля | ≥ 150 | 158 |
+| Уникальные поведения | ≥ 100 | 108 |
+| Ассоциации | ≥ 30 | 119 |
 | Собственные исключения | ≥ 12 | 14 |
 | Наследование | — | 8 классов-наследников |
 

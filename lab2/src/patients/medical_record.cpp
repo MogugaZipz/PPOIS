@@ -4,3 +4,8 @@ MedicalRecord::MedicalRecord(const Date& date, int doctor_id, const Diagnosis& d
     date(date), doctor_id(doctor_id), diagnosis(diagnosis), notes(notes)
 {
 }
+
+const Diagnosis& MedicalRecord::get_diagnosis() const
+{
+    return diagnosis;
+}

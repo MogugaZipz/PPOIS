@@ -65,7 +65,7 @@ TEST_CASE("Payment")
     REQUIRE_THROWS_AS(Payment::process(invoice, 90.0, PaymentMethod::CASH, policy, today), InvalidDataException);
 
     Payment payment = Payment::process(invoice, 120.0, PaymentMethod::CASH, policy, today);
-    REQUIRE(payment.change(100.0) == Approx(20.0));
+    REQUIRE(payment.change() == Approx(20.0));
     REQUIRE_THROWS_AS(Payment::process(invoice, 120.0, PaymentMethod::CARD, policy, today),
                       InvoiceAlreadyPaidException);
 }
