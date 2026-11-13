@@ -7,6 +7,11 @@ DiscountPolicy::DiscountPolicy(const std::map<BenefitCategory, double>& percent_
 {
 }
 
+void DiscountPolicy::set_discount(BenefitCategory category, double percent)
+{
+    percent_by_category[category] = percent;
+}
+
 double DiscountPolicy::discount_for(const Patient& patient) const
 {
     auto found = percent_by_category.find(patient.get_benefit_category());

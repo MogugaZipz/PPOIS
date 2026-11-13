@@ -5,6 +5,11 @@ PriceList::PriceList(const std::vector<MedicalService>& services): services(serv
 {
 }
 
+void PriceList::add_service(const MedicalService& service)
+{
+    services.push_back(service);
+}
+
 const MedicalService& PriceList::find(const std::string& code) const
 {
     for (const MedicalService& service : services)

@@ -34,3 +34,8 @@ bool SickLeave::is_active_on(const Date& date) const
     int day_offset = start_date.days_until(date);
     return !closed && day_offset >= 0 && day_offset < days;
 }
+
+const std::string& SickLeave::get_number() const
+{
+    return number;
+}

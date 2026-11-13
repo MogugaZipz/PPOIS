@@ -44,7 +44,8 @@ TEST_CASE("LabOrder")
 
 TEST_CASE("Laboratory")
 {
-    Laboratory laboratory({glucose, hemoglobin});
+    Laboratory laboratory({glucose});
+    laboratory.add_test(hemoglobin);
     REQUIRE(laboratory.find_test("HGB").get_code() == "HGB");
     REQUIRE_THROWS_AS(laboratory.find_test("XXX"), NotFoundException);
 
@@ -58,6 +59,8 @@ TEST_CASE("Laboratory")
     LabOrder& order = laboratory.accept_order(to_lab, {"GLU"}, today);
     REQUIRE_FALSE(to_lab.is_valid_on(today));
     REQUIRE(laboratory.pending_orders().front() == &order);
+    REQUIRE(&laboratory.find_order(1) == &order);
+    REQUIRE_THROWS_AS(laboratory.find_order(2), NotFoundException);
 
     order.mark_sample_taken();
     order.add_result(LabResult(glucose, 4.0, today));

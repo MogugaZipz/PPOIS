@@ -61,6 +61,15 @@ add_library(polyclinic STATIC
 )
 target_compile_options(polyclinic PRIVATE -Wall -Wextra)
 
+add_library(polyclinic_cli STATIC cli/cli.cpp)
+target_include_directories(polyclinic_cli PUBLIC ${CMAKE_SOURCE_DIR})
+target_link_libraries(polyclinic_cli polyclinic)
+target_compile_options(polyclinic_cli PRIVATE -Wall -Wextra)
+
+add_executable(polyclinic_app main.cpp)
+target_link_libraries(polyclinic_app polyclinic_cli)
+target_compile_options(polyclinic_app PRIVATE -Wall -Wextra)
+
 enable_testing()
 add_executable(unit_tests
     tests/test_main.cpp
@@ -73,7 +82,8 @@ add_executable(unit_tests
     tests/test_lab.cpp
     tests/test_billing.cpp
     tests/test_clinic.cpp
+    tests/test_cli.cpp
 )
 target_include_directories(unit_tests PRIVATE tests)
-target_link_libraries(unit_tests polyclinic)
+target_link_libraries(unit_tests polyclinic_cli)
 add_test(NAME unit_tests COMMAND unit_tests)

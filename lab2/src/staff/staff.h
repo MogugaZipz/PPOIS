@@ -66,8 +66,8 @@ public:
     virtual bool can_treat(const Patient& patient, const Date& date) const;
     Visit start_visit(Appointment& appointment, const std::string& complaints, const VitalSigns& vitals) const;
     Prescription prescribe(const Patient& patient, const Medication& medication, const Date& date) const;
-    Referral refer(const Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const;
-    SickLeave open_sick_leave(const Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const;
+    Referral refer(Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const;
+    SickLeave open_sick_leave(Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const;
 
     const Specialization& get_specialization() const;
     Schedule& get_schedule();
@@ -148,6 +148,7 @@ public:
     void add_doctor(Doctor& doctor);
     std::vector<Doctor*> find_by_specialization(const std::string& code) const;
 
+    const std::string& get_name() const;
     const std::vector<Doctor*>& get_doctors() const;
 
 private:

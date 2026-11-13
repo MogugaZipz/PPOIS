@@ -27,6 +27,11 @@ std::vector<Doctor*> Department::find_by_specialization(const std::string& code)
     return result;
 }
 
+const std::string& Department::get_name() const
+{
+    return name;
+}
+
 const std::vector<Doctor*>& Department::get_doctors() const
 {
     return doctors;

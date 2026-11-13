@@ -34,21 +34,23 @@ Prescription Doctor::prescribe(const Patient& patient, const Medication& medicat
     return Prescription(next_document_id++, patient.get_patient_id(), medication, date);
 }
 
-Referral Doctor::refer(const Patient& patient, ReferralType type, const std::string& target_code,
-                       const Date& date) const
+Referral Doctor::refer(Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const
 {
-    return Referral(next_document_id++, patient.get_patient_id(), type, target_code, date);
+    Referral referral(next_document_id++, patient.get_patient_id(), type, target_code, date);
+    patient.get_card().add_referral(referral);
+    return referral;
 }
 
-SickLeave Doctor::open_sick_leave(const Patient& patient, const Diagnosis& diagnosis, const Date& start,
-                                  int days) const
+SickLeave Doctor::open_sick_leave(Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const
 {
     if (days > config::SICK_LEAVE_DOCTOR_LIMIT_DAYS)
     {
         throw SickLeaveLimitExceededException("Больше лимита врача — только через комиссию");
     }
     std::string number = "Б-" + std::to_string(next_document_id++);
-    return SickLeave(number, patient.get_patient_id(), diagnosis, start, days);
+    SickLeave sick_leave(number, patient.get_patient_id(), diagnosis, start, days);
+    patient.get_card().add_sick_leave(sick_leave);
+    return sick_leave;
 }
 
 const Specialization& Doctor::get_specialization() const

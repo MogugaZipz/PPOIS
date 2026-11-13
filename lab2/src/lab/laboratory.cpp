@@ -1,9 +1,15 @@
+#include <string>
 #include "exceptions.h"
 #include "lab/lab.h"
 #include "treatment/treatment.h"
 
 Laboratory::Laboratory(const std::vector<LabTest>& catalog): catalog(catalog)
 {
+}
+
+void Laboratory::add_test(const LabTest& test)
+{
+    catalog.push_back(test);
 }
 
 LabOrder& Laboratory::accept_order(Referral& referral, const std::vector<std::string>& test_codes, const Date& date)
@@ -34,6 +40,18 @@ const LabTest& Laboratory::find_test(const std::string& code) const
         }
     }
     throw NotFoundException("Анализ не найден: " + code);
+}
+
+LabOrder& Laboratory::find_order(int order_id)
+{
+    for (LabOrder& order : orders)
+    {
+        if (order.get_order_id() == order_id)
+        {
+            return order;
+        }
+    }
+    throw NotFoundException("Заказ не найден: " + std::to_string(order_id));
 }
 
 std::vector<LabOrder*> Laboratory::pending_orders()

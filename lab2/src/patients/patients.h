@@ -33,6 +33,10 @@ public:
     void add_record(const MedicalRecord& record);
     void add_vaccination(const VaccinationRecord& record);
     const VaccinationRecord* last_vaccination(const Vaccine& vaccine) const;
+    void add_referral(const Referral& referral);
+    Referral& find_referral(int referral_id);
+    void add_sick_leave(const SickLeave& sick_leave);
+    SickLeave& find_sick_leave(const std::string& number);
 
     const std::vector<MedicalRecord>& get_records() const;
 
@@ -40,6 +44,8 @@ private:
     std::string card_number;
     std::vector<MedicalRecord> records;
     std::vector<VaccinationRecord> vaccinations;
+    std::vector<Referral> referrals;
+    std::vector<SickLeave> sick_leaves;
 };
 
 class Allergy

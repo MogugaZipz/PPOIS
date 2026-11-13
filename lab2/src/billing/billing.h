@@ -28,6 +28,7 @@ class PriceList
 public:
     explicit PriceList(const std::vector<MedicalService>& services);
 
+    void add_service(const MedicalService& service);
     const MedicalService& find(const std::string& code) const;
 
 private:
@@ -39,6 +40,7 @@ class DiscountPolicy
 public:
     explicit DiscountPolicy(const std::map<BenefitCategory, double>& percent_by_category);
 
+    void set_discount(BenefitCategory category, double percent);
     double discount_for(const Patient& patient) const;
     double apply(double price, const Patient& patient) const;
 

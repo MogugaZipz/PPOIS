@@ -55,3 +55,8 @@ std::vector<LabResult> LabOrder::abnormal_results() const
     }
     return abnormal;
 }
+
+int LabOrder::get_order_id() const
+{
+    return order_id;
+}

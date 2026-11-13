@@ -24,7 +24,8 @@ TEST_CASE("MedicalService")
 
 TEST_CASE("PriceList")
 {
-    PriceList price_list({ultrasound, massage});
+    PriceList price_list({ultrasound});
+    price_list.add_service(massage);
     REQUIRE(price_list.find("MASS").get_price() == Approx(50.0));
     REQUIRE_THROWS_AS(price_list.find("XXX"), NotFoundException);
 }
@@ -38,6 +39,10 @@ TEST_CASE("DiscountPolicy")
     REQUIRE(policy.discount_for(veteran) == Approx(config::MAX_DISCOUNT_PERCENT));
     REQUIRE(policy.discount_for(regular) == Approx(0.0));
     REQUIRE(policy.apply(100.0, pensioner) == Approx(70.0));
+
+    DiscountPolicy changed = policy;
+    changed.set_discount(BenefitCategory::NONE, 10.0);
+    REQUIRE(changed.discount_for(regular) == Approx(10.0));
 }
 
 TEST_CASE("Invoice")

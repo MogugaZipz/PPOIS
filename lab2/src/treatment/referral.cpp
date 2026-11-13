@@ -23,6 +23,11 @@ void Referral::use(const Date& date)
     used = true;
 }
 
+int Referral::get_referral_id() const
+{
+    return referral_id;
+}
+
 int Referral::get_patient_id() const
 {
     return patient_id;

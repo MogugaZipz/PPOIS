@@ -104,6 +104,7 @@ public:
     bool is_valid_on(const Date& date) const;
     void use(const Date& date);
 
+    int get_referral_id() const;
     int get_patient_id() const;
     ReferralType get_type() const;
     const std::string& get_target_code() const;
@@ -125,6 +126,8 @@ public:
     void extend(int extra_days, bool commission_approved);
     void close();
     bool is_active_on(const Date& date) const;
+
+    const std::string& get_number() const;
 
 private:
     std::string number;

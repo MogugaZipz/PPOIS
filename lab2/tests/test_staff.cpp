@@ -56,10 +56,11 @@ TEST_CASE("Doctor")
     REQUIRE(prescription.is_valid_on(today));
 
     Referral referral = cardiologist.refer(patient, ReferralType::LAB, "CBC", today);
-    REQUIRE(referral.get_patient_id() == 3);
+    REQUIRE(patient.get_card().find_referral(referral.get_referral_id()).get_patient_id() == 3);
 
     Diagnosis diagnosis(Icd10Code("I10"), "Гипертензия", true);
-    REQUIRE(cardiologist.open_sick_leave(patient, diagnosis, today, 5).is_active_on(today));
+    SickLeave sick_leave = cardiologist.open_sick_leave(patient, diagnosis, today, 5);
+    REQUIRE(patient.get_card().find_sick_leave(sick_leave.get_number()).is_active_on(today));
     REQUIRE_THROWS_AS(cardiologist.open_sick_leave(patient, diagnosis, today, 11), SickLeaveLimitExceededException);
 
     TimeSlot slot(today, TimeInterval(480, 510));

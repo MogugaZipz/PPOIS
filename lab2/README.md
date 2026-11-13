@@ -53,18 +53,24 @@
 
 ## CLI-меню
 
+Меню повторяет сценарии; все данные (участки, кабинеты, врачи, анализы, услуги, вакцины) вводятся через него.
+
 ```
-1. Регистратура  — регистрация, запись, отмена, перенос, талон
-2. Очередь       — встать в очередь, вызвать следующего
-3. Приём врача   — показатели, диагноз, рецепт, направление, больничный, завершить
-4. Лаборатория   — принять заказ, забор, результат
-5. Процедурный   — прививка, склад
-6. Касса         — счёт, оплата
-7. Отчёты
+1. Справочники   — участок, кабинет, отделение, анализ, услуга, скидка, вакцина, позиция склада
+2. Персонал      — врач (терапевт / педиатр / другой) со сменой, медсестра, лаборант, регистратор
+3. Регистратура  — регистрация, аллергия, запись, отмена, перенос, талон и очередь, вызов следующего
+4. Приём врача   — начать, диагноз, рецепт, направление, больничный, продление, завершить
+5. Лаборатория   — принять заказ, забор, результат
+6. Процедурный   — прививка, что дозаказать, пополнить склад
+7. Касса         — счёт и оплата
+8. Отчёты
 0. Выход
 ```
 
-CLI отделён от модели (`cli/`) и вызывает только публичные методы классов.
+CLI отделён от модели (`cli/`): он только читает ввод, вызывает публичные методы и печатает результат. Все данные
+хранит `Polyclinic` (персонал, кабинеты, вакцины) и медкарта пациента (направления, больничные). Сотрудники ищутся по
+табельному номеру, кабинеты — по номеру, отделения и вакцины — по названию. В CLI остаётся только открытый сейчас
+приём. Ошибки модели выводятся сообщением, меню продолжает работу.
 
 ## Структура проекта
 
@@ -79,7 +85,7 @@ lab2/
 │   ├── core/        core.h + date.cpp, time_interval.cpp, address.cpp, contact_info.cpp, person.cpp
 │   ├── treatment/   treatment.h + .cpp на класс
 │   ├── pharmacy/  scheduling/  patients/  staff/  lab/  billing/  clinic/
-├── cli/
+├── cli/         cli.h + cli.cpp — меню и демо-данные
 ├── tests/
 └── main.cpp
 ```
@@ -216,14 +222,20 @@ lab2/
 | `card_number` | `std::string` | номер |
 | `records` | `std::vector<MedicalRecord>` | записи о приёмах |
 | `vaccinations` | `std::vector<VaccinationRecord>` | прививки |
+| `referrals` | `std::vector<Referral>` | выданные направления |
+| `sick_leaves` | `std::vector<SickLeave>` | выданные больничные |
 
 | Поведение | Что делает |
 |---|---|
 | `void add_record(const MedicalRecord& record)` | добавить запись |
 | `void add_vaccination(const VaccinationRecord& record)` | добавить прививку |
 | `const VaccinationRecord* last_vaccination(const Vaccine& vaccine) const` | последняя доза вакцины или nullptr |
+| `void add_referral(const Referral& referral)` | сохранить направление |
+| `Referral& find_referral(int referral_id)` | направление по номеру; NotFoundException |
+| `void add_sick_leave(const SickLeave& sick_leave)` | сохранить больничный |
+| `SickLeave& find_sick_leave(const std::string& number)` | больничный по номеру; NotFoundException |
 
-Ассоциации: MedicalRecord, Vaccine, VaccinationRecord
+Ассоциации: MedicalRecord, Vaccine, VaccinationRecord, Referral, SickLeave
 
 #### MedicalRecord
 
@@ -345,8 +357,8 @@ lab2/
 | `virtual bool can_treat(const Patient& patient, const Date& date) const` | может ли принять пациента |
 | `Visit start_visit(Appointment& appointment, const std::string& complaints, const VitalSigns& vitals) const` | начать приём с жалобами и показателями; пациент должен быть отмечен |
 | `Prescription prescribe(const Patient& patient, const Medication& medication, const Date& date) const` | рецепт; AllergyConflictException |
-| `Referral refer(const Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const` | направление |
-| `SickLeave open_sick_leave(const Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const` | больничный; SickLeaveLimitExceededException |
+| `Referral refer(Patient& patient, ReferralType type, const std::string& target_code, const Date& date) const` | направление, сохраняется в медкарте |
+| `SickLeave open_sick_leave(Patient& patient, const Diagnosis& diagnosis, const Date& start, int days) const` | больничный, сохраняется в медкарте; SickLeaveLimitExceededException |
 
 Ассоциации: Date, Patient, Specialization, Schedule, Appointment, Diagnosis, Visit, Medication, Prescription, Referral, SickLeave
 
@@ -798,8 +810,10 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
+| `void add_test(const LabTest& test)` | добавить анализ в каталог |
 | `LabOrder& accept_order(Referral& referral, const std::vector<std::string>& test_codes, const Date& date)` | принять: направление в лабораторию, анализы из каталога, направление гасится |
 | `const LabTest& find_test(const std::string& code) const` | анализ по коду; NotFoundException |
+| `LabOrder& find_order(int order_id)` | заказ по номеру; NotFoundException |
 | `std::vector<LabOrder*> pending_orders()` | незавершённые заказы |
 
 Ассоциации: Date, Referral, LabTest, LabOrder
@@ -904,6 +918,7 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
+| `void add_service(const MedicalService& service)` | добавить услугу |
 | `const MedicalService& find(const std::string& code) const` | услуга по коду; NotFoundException |
 
 Ассоциации: MedicalService
@@ -918,6 +933,7 @@ lab2/
 
 | Поведение | Что делает |
 |---|---|
+| `void set_discount(BenefitCategory category, double percent)` | задать процент для льготы |
 | `double discount_for(const Patient& patient) const` | процент (не больше потолка) |
 | `double apply(double price, const Patient& patient) const` | цена со скидкой |
 
@@ -971,9 +987,17 @@ lab2/
 | Поле | Тип | Описание |
 |---|---|---|
 | `name` | `std::string` | название |
-| `departments` | `std::vector<Department>` | отделения |
+| `departments` | `std::deque<Department>` | отделения (deque: ссылки на добавленные остаются верными) |
 | `patients` | `std::deque<Patient>` | пациенты (deque: указатели из записей и счетов остаются верными) |
-| `districts` | `std::vector<District>` | участки |
+| `districts` | `std::deque<District>` | участки (deque: терапевты хранят указатель на участок) |
+| `cabinets` | `std::map<std::string, Cabinet>` | кабинеты по номеру |
+| `queues` | `std::map<std::string, ElectronicQueue>` | очередь каждого кабинета |
+| `doctors` | `std::map<int, std::unique_ptr<Doctor>>` | врачи по табельному номеру (указатель: врач, терапевт или педиатр) |
+| `nurses` | `std::map<int, Nurse>` | медсёстры |
+| `technicians` | `std::map<int, LabTechnician>` | лаборанты |
+| `receptionists` | `std::map<int, Receptionist>` | регистраторы |
+| `vaccines` | `std::map<std::string, Vaccine>` | вакцины по названию |
+| `next_invoice_id` | `int` | счётчик номеров счетов |
 | `booking` | `BookingService` | запись |
 | `laboratory` | `Laboratory` | лаборатория |
 | `inventory` | `Inventory` | склад |
@@ -984,14 +1008,30 @@ lab2/
 | Поведение | Что делает |
 |---|---|
 | `Patient& register_patient(const Person& person, BenefitCategory category, const std::optional<InsurancePolicy>& insurance)` | регистрация: адрес на участке поликлиники (иначе NotFoundException), номер по порядку |
-| `void add_department(const Department& department)` | добавить отделение |
+| `District& add_district(const District& district)` | добавить участок |
+| `Department& add_department(const Department& department)` | добавить отделение |
 | `District& district_for(const Address& address)` | участок по адресу; NotFoundException |
 | `Therapist* therapist_for(const Patient& patient)` | участковый терапевт пациента |
 | `Patient& find_patient(int patient_id)` | NotFoundException |
 | `Doctor& find_doctor(int employee_id)` | NotFoundException |
+| `Cabinet& add_cabinet(const std::string& number, int floor, CabinetType type)` | добавить кабинет и его очередь |
+| `Cabinet& find_cabinet(const std::string& number)` | NotFoundException |
+| `ElectronicQueue& queue_of(const std::string& cabinet_number)` | очередь кабинета; NotFoundException |
+| `Doctor& hire_doctor(std::unique_ptr<Doctor> doctor, const std::string& department_name)` | принять врача в отделение; табельный номер не повторяется |
+| `Therapist& hire_therapist(const Employee& employee, const Specialization& specialization, const Address& district_address, const std::string& department_name)` | принять терапевта и закрепить за участком |
+| `void hire_nurse(const Nurse& nurse)` | принять медсестру |
+| `void hire_technician(const LabTechnician& technician)` | принять лаборанта |
+| `void hire_receptionist(const Receptionist& receptionist)` | принять регистратора |
+| `Nurse& find_nurse(int employee_id)` | NotFoundException |
+| `LabTechnician& find_technician(int employee_id)` | NotFoundException |
+| `Receptionist& find_receptionist(int employee_id)` | NotFoundException |
+| `void add_vaccine(const Vaccine& vaccine)` | добавить вакцину |
+| `const Vaccine& find_vaccine(const std::string& name) const` | NotFoundException |
+| `Ticket check_in(int appointment_id, int receptionist_id, const std::string& cabinet_number)` | пациент отмечается, получает талон и встаёт в очередь кабинета |
+| `Invoice create_invoice(int patient_id)` | новый счёт пациента с номером по порядку |
 | `Payment pay(Invoice& invoice, double amount, PaymentMethod method, const Date& date)` | оплатить счёт по льготам поликлиники, сохранить платёж |
 
-Ассоциации: Date, Address, Person, Patient, InsurancePolicy, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment
+Ассоциации: Date, Address, Person, Patient, InsurancePolicy, District, Employee, Specialization, Doctor, Therapist, Nurse, LabTechnician, Receptionist, Department, Cabinet, ElectronicQueue, Ticket, Vaccine, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment
 
 #### ReportGenerator
 
@@ -1042,7 +1082,7 @@ lab2/
 | ContactInfo | core | — | 2 | 2 | — |
 | Person | core | — | 5 | 2 | Date, Address, ContactInfo |
 | Patient | patients | Person | 5 | 3 | Date, MedicalCard, Allergy, InsurancePolicy, Medication |
-| MedicalCard | patients | — | 3 | 3 | MedicalRecord, Vaccine, VaccinationRecord |
+| MedicalCard | patients | — | 5 | 7 | MedicalRecord, Vaccine, VaccinationRecord, Referral, SickLeave |
 | MedicalRecord | patients | — | 4 | 0 | Date, Diagnosis |
 | Allergy | patients | — | 2 | 1 | Medication |
 | InsurancePolicy | patients | — | 5 | 3 | Date |
@@ -1075,17 +1115,17 @@ lab2/
 | LabTest | lab | — | 4 | 1 | — |
 | LabResult | lab | — | 3 | 2 | Date, LabTest |
 | LabOrder | lab | — | 4 | 4 | LabTest, LabResult |
-| Laboratory | lab | — | 2 | 3 | Date, Referral, LabTest, LabOrder |
+| Laboratory | lab | — | 2 | 5 | Date, Referral, LabTest, LabOrder |
 | Vaccine | pharmacy | — | 3 | 1 | Date |
 | VaccinationRecord | pharmacy | — | 3 | 1 | Date, Vaccine |
 | StockItem | pharmacy | — | 3 | 3 | — |
 | Inventory | pharmacy | — | 1 | 4 | StockItem |
 | MedicalService | billing | — | 3 | 0 | — |
-| PriceList | billing | — | 1 | 1 | MedicalService |
-| DiscountPolicy | billing | — | 1 | 2 | Patient |
+| PriceList | billing | — | 1 | 2 | MedicalService |
+| DiscountPolicy | billing | — | 1 | 3 | Patient |
 | Invoice | billing | — | 4 | 3 | Date, Patient, MedicalService, DiscountPolicy |
 | Payment | billing | — | 4 | 2 | Date, DiscountPolicy, Invoice |
-| Polyclinic | clinic | — | 10 | 7 | Date, Address, Person, Patient, InsurancePolicy, District, Doctor, Therapist, Department, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment |
+| Polyclinic | clinic | — | 18 | 23 | Date, Address, Person, Patient, InsurancePolicy, District, Employee, Specialization, Doctor, Therapist, Nurse, LabTechnician, Receptionist, Department, Cabinet, ElectronicQueue, Ticket, Vaccine, BookingService, Laboratory, Inventory, PriceList, DiscountPolicy, Invoice, Payment |
 | ReportGenerator | clinic | — | 1 | 3 | Date, Polyclinic |
 
 ## Итоговая статистика
@@ -1093,9 +1133,9 @@ lab2/
 | Показатель | Требование | Значение |
 |---|---|---|
 | Классы предметной области | ≥ 50 | 51 (+ 14 классов исключений) |
-| Поля | ≥ 150 | 158 |
-| Уникальные поведения | ≥ 100 | 108 |
-| Ассоциации | ≥ 30 | 119 |
+| Поля | ≥ 150 | 168 |
+| Уникальные поведения | ≥ 100 | 132 |
+| Ассоциации | ≥ 30 | 130 |
 | Собственные исключения | ≥ 12 | 14 |
 | Наследование | — | 8 классов-наследников |
 

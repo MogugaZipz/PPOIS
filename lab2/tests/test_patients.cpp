@@ -26,6 +26,13 @@ TEST_CASE("MedicalCard")
     card.add_vaccination(VaccinationRecord(Vaccine("Грипп", 1, 0), Date(5, 10, 2026), 1));
     REQUIRE(card.last_vaccination(hepatitis)->get_dose_number() == 2);
     REQUIRE(card.last_vaccination(Vaccine("Корь", 2, 30)) == nullptr);
+
+    card.add_referral(Referral(5, 1, ReferralType::LAB, "GLU", Date(1, 10, 2026)));
+    card.add_sick_leave(SickLeave("Б-6", 1, Diagnosis(Icd10Code("J11"), "Грипп", false), Date(1, 10, 2026), 3));
+    REQUIRE(card.find_referral(5).get_target_code() == "GLU");
+    REQUIRE(card.find_sick_leave("Б-6").is_active_on(Date(2, 10, 2026)));
+    REQUIRE_THROWS_AS(card.find_referral(9), NotFoundException);
+    REQUIRE_THROWS_AS(card.find_sick_leave("Б-9"), NotFoundException);
 }
 
 TEST_CASE("Allergy")
