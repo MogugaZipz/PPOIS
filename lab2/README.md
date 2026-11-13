@@ -72,6 +72,22 @@ CLI отделён от модели (`cli/`): он только читает в
 табельному номеру, кабинеты — по номеру, отделения и вакцины — по названию. В CLI остаётся только открытый сейчас
 приём. Ошибки модели выводятся сообщением, меню продолжает работу.
 
+## Сборка, тесты и CI
+
+```
+cmake -S . -B build && cmake --build build
+./build/polyclinic_app
+ctest --test-dir build --output-on-failure
+```
+
+Тесты — Catch2 (`tests/catch.hpp`), по одному `TEST_CASE` на класс плюс сценарий меню в `test_cli.cpp`.
+CI — `.github/workflows/lab2.yml` в корне репозитория:
+
+- **Static analysis** — `clang-tidy` по правилам `.clang-tidy` (замечания считаются ошибками);
+- **Tests & coverage** — сборка с `--coverage`, тесты, отчёт `gcovr`; покрытие строк меньше 90% роняет сборку;
+- **Release** — при push в `main` или теге `lab2-v*`: статически собранная `polyclinic_app` и README
+  в архиве `lab2-vX.Y.Z-linux-x64.tar.gz` публикуются в GitHub Releases.
+
 ## Структура проекта
 
 Заголовки — по одному на модуль, реализация — отдельный `.cpp` на каждый класс, тесты — файл на модуль.

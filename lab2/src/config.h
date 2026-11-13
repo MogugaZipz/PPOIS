@@ -26,7 +26,8 @@ constexpr int NO_APARTMENT = 0;
 constexpr const char* PHONE_PREFIX = "+375";
 constexpr std::size_t PHONE_LENGTH = 13;
 constexpr std::size_t OPERATOR_CODE_LENGTH = 2;
-constexpr std::array<const char*, 5> OPERATOR_CODES = {"17", "25", "29", "33", "44"};
+constexpr std::size_t OPERATOR_CODE_COUNT = 5;
+constexpr std::array<const char*, OPERATOR_CODE_COUNT> OPERATOR_CODES = {"17", "25", "29", "33", "44"};
 
 constexpr std::size_t ICD_CATEGORY_LENGTH = 3;
 constexpr std::size_t ICD_FULL_LENGTH = 5;
@@ -36,6 +37,7 @@ constexpr int ADULT_AGE = 18;
 constexpr int MAX_ACTIVE_APPOINTMENTS = 3;
 constexpr int DOCUMENT_VALID_DAYS = 30;
 constexpr int SICK_LEAVE_DOCTOR_LIMIT_DAYS = 10;
+constexpr const char* SICK_LEAVE_PREFIX = "Б-";
 constexpr double FEVER_THRESHOLD_C = 37.0;
 constexpr int HYPERTENSION_SYSTOLIC = 140;
 constexpr int HYPERTENSION_DIASTOLIC = 90;

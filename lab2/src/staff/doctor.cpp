@@ -47,7 +47,7 @@ SickLeave Doctor::open_sick_leave(Patient& patient, const Diagnosis& diagnosis, 
     {
         throw SickLeaveLimitExceededException("Больше лимита врача — только через комиссию");
     }
-    std::string number = "Б-" + std::to_string(next_document_id++);
+    std::string number = config::SICK_LEAVE_PREFIX + std::to_string(next_document_id++);
     SickLeave sick_leave(number, patient.get_patient_id(), diagnosis, start, days);
     patient.get_card().add_sick_leave(sick_leave);
     return sick_leave;

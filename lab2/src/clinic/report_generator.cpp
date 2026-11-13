@@ -24,7 +24,8 @@ std::map<std::string, int> ReportGenerator::diagnosis_frequency() const
     {
         for (const MedicalRecord& record : patient.get_card().get_records())
         {
-            ++frequency[record.get_diagnosis().get_code().get_code()];
+            const Icd10Code& code = record.get_diagnosis().get_code();
+            ++frequency[code.get_code()];
         }
     }
     return frequency;

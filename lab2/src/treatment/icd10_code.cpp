@@ -18,13 +18,16 @@ bool Icd10Code::is_valid_format(const std::string& code)
         return false;
     }
     bool letter_ok = std::isupper(static_cast<unsigned char>(code[0])) != 0;
+    std::size_t last_category_index = config::ICD_CATEGORY_LENGTH - 1;
     bool digits_ok = std::isdigit(static_cast<unsigned char>(code[1]))
-                     && std::isdigit(static_cast<unsigned char>(code[2]));
+                     && std::isdigit(static_cast<unsigned char>(code[last_category_index]));
     if (code.size() == config::ICD_CATEGORY_LENGTH)
     {
         return letter_ok && digits_ok;
     }
-    bool subcategory_ok = code[3] == config::ICD_SEPARATOR && std::isdigit(static_cast<unsigned char>(code[4]));
+    bool separator_ok = code[config::ICD_CATEGORY_LENGTH] == config::ICD_SEPARATOR;
+    std::size_t subcategory_index = config::ICD_FULL_LENGTH - 1;
+    bool subcategory_ok = separator_ok && std::isdigit(static_cast<unsigned char>(code[subcategory_index]));
     return letter_ok && digits_ok && subcategory_ok;
 }
 
