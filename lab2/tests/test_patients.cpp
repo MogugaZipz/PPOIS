@@ -59,6 +59,7 @@ TEST_CASE("Patient")
     Patient patient(make_person(), 1);
     REQUIRE(patient.full_name() == "Петров Иван");
     REQUIRE_FALSE(patient.has_valid_insurance_on(Date(10, 11, 2026)));
+    REQUIRE_THROWS_AS(patient.get_insurance(), NotFoundException);
 
     Medication nurofen("Нурофен", "ибупрофен", false);
     REQUIRE_FALSE(patient.is_allergic_to(nurofen));
@@ -69,6 +70,7 @@ TEST_CASE("Patient")
     InsurancePolicy policy("ДМС-1", "Белгосстрах", Date(31, 12, 2026), 100.0);
     Patient insured(make_person(), 2, BenefitCategory::PENSIONER, policy);
     REQUIRE(insured.has_valid_insurance_on(Date(10, 11, 2026)));
+    REQUIRE(insured.get_insurance().remaining_coverage() == Approx(100.0));
     REQUIRE_FALSE(insured.has_valid_insurance_on(Date(1, 1, 2027)));
 }
 

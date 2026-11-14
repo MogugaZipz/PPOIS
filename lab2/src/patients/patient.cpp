@@ -1,4 +1,5 @@
 #include <string>
+#include "exceptions.h"
 #include "patients/patients.h"
 
 Patient::Patient(const Person& person, int patient_id, BenefitCategory benefit_category,
@@ -54,7 +55,11 @@ const MedicalCard& Patient::get_card() const
 
 InsurancePolicy& Patient::get_insurance()
 {
-    return insurance.value();
+    if (!insurance.has_value())
+    {
+        throw NotFoundException("У пациента нет полиса ДМС");
+    }
+    return *insurance;
 }
 
 BenefitCategory Patient::get_benefit_category() const

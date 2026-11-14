@@ -19,6 +19,7 @@ LabOrder& Laboratory::accept_order(Referral& referral, const std::vector<std::st
         throw InvalidDataException("Направление не в лабораторию");
     }
     std::vector<LabTest> tests;
+    tests.reserve(test_codes.size());
     for (const std::string& code : test_codes)
     {
         tests.push_back(find_test(code));
