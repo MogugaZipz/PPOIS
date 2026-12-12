@@ -178,9 +178,9 @@ ctest --test-dir build-cov
 gcovr --root . --filter 'lab4/include/' --filter 'lab4/src/' --print-summary build-cov
 ```
 
-The CI threshold is 90% line coverage; the current result is 99.4%
-lines (the console application is run once as a smoke test, so its
-template instantiations are counted as well).
+The CI threshold is 90% line coverage; the current result is 99.7%
+lines, 97.9% functions (the console application is run once as a smoke
+test, so its template instantiations are counted as well).
 
 ## Static analysis
 
