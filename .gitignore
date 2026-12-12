@@ -1,2 +1,8 @@
 build3/
 build3-cov/
+build4/
+build4-cov/
+build4-asan/
+build-release-lab2/
+build-release-lab3/
+build-release-lab4/
