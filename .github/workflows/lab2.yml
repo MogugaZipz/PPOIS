@@ -1,0 +1,141 @@
+name: lab2 CI/CD
+
+on:
+  push:
+    branches: ['**']
+    tags: ['lab2-v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PROJECT_DIR: lab2
+  COVERAGE_THRESHOLD: 90
+
+jobs:
+
+  lint:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy
+
+      - name: Configure (compile_commands.json for clang-tidy)
+        run: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: clang-tidy
+        run: |
+          clang-tidy --version
+          clang-tidy -p build main.cpp cli/cli.cpp $(find src -name '*.cpp' | sort)
+
+  test:
+    name: Tests & coverage
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gcovr
+        run: pipx install gcovr
+
+      - name: Configure (Debug + --coverage)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="--coverage -O0"
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Coverage report
+        run: |
+          mkdir -p coverage
+          gcovr --root . --object-directory build \
+                build/CMakeFiles/polyclinic.dir build/CMakeFiles/polyclinic_cli.dir \
+                --filter 'src/' --filter 'cli/' \
+                --print-summary \
+                --txt coverage/coverage.txt \
+                --html-details coverage/index.html \
+                --fail-under-line ${{ env.COVERAGE_THRESHOLD }}
+
+      - name: Coverage to job summary
+        if: always()
+        run: |
+          echo '### Code coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat coverage/coverage.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab2-coverage-report
+          path: ${{ env.PROJECT_DIR }}/coverage/
+
+  release:
+    name: Build & publish release
+    needs: [lint, test]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/lab2-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=lab2-v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build (Release, static)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static"
+          cmake --build build -j
+
+      - name: Smoke test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package artifact
+        run: |
+          PKG=${{ steps.ver.outputs.tag }}-linux-x64
+          mkdir -p dist/$PKG
+          cp build/polyclinic_app dist/$PKG/
+          cp README.md dist/$PKG/
+          tar -czf dist/$PKG.tar.gz -C dist $PKG
+          (cd dist && sha256sum $PKG.tar.gz > $PKG.tar.gz.sha256)
+          ls -la dist
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polyclinic-linux-x64
+          path: ${{ env.PROJECT_DIR }}/dist/*.tar.gz*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: lab2 ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            ${{ env.PROJECT_DIR }}/dist/*.tar.gz
+            ${{ env.PROJECT_DIR }}/dist/*.sha256
